@@ -3,13 +3,11 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Models\UserStat;
-use App\Models\Leaderboard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use App\Models\User;
 
 class AuthController extends Controller
 {
@@ -22,13 +20,21 @@ class AuthController extends Controller
     }
 
     /**
+     * Show registration form
+     */
+    public function showRegister()
+    {
+        return view('auth.register');
+    }
+
+    /**
      * Handle login
      */
     public function login(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'email' => 'required|email',
-            'password' => 'required',
+            'password' => 'required|string|min:6',
         ]);
 
         if ($validator->fails()) {
@@ -38,9 +44,8 @@ class AuthController extends Controller
         }
 
         $credentials = $request->only('email', 'password');
-        $remember = $request->has('remember');
-
-        if (Auth::attempt($credentials, $remember)) {
+        
+        if (Auth::attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
             return redirect()->intended(route('dashboard'));
         }
@@ -51,14 +56,6 @@ class AuthController extends Controller
     }
 
     /**
-     * Show register form
-     */
-    public function showRegister()
-    {
-        return view('auth.register');
-    }
-
-    /**
      * Handle registration
      */
     public function register(Request $request)
@@ -66,7 +63,7 @@ class AuthController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => 'required|string|min:6|confirmed',
         ]);
 
         if ($validator->fails()) {
@@ -75,40 +72,15 @@ class AuthController extends Controller
                 ->withInput();
         }
 
-        // Create user
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'total_footprint_score' => 0,
         ]);
 
-        // Create user stats
-        UserStat::create([
-            'user_id' => $user->id,
-            'total_days_tracked' => 0,
-            'best_streak' => 0,
-            'current_streak' => 0,
-            'total_co2_saved' => 0,
-            'trees_equivalent' => 0,
-        ]);
-
-        // Create leaderboard entry
-        Leaderboard::create([
-            'user_id' => $user->id,
-            'daily_score' => 0,
-            'weekly_score' => 0,
-            'monthly_score' => 0,
-            'all_time_score' => 0,
-            'current_rank' => 0,
-            'previous_rank' => 0,
-        ]);
-
-        // Login user
         Auth::login($user);
 
-        return redirect()->route('dashboard')
-            ->with('success', 'Account created successfully! Welcome to Eco Footprint Tracker!');
+        return redirect()->route('dashboard');
     }
 
     /**
@@ -119,8 +91,7 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-
-        return redirect()->route('home')
-            ->with('success', 'You have been logged out successfully!');
+        
+        return redirect()->route('home');
     }
 }
