@@ -1,6 +1,13 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// API routes will be implemented later
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+| API routes are temporarily disabled.
+| Focus is on web interface first.
+*/
+
+// No API routes defined yet

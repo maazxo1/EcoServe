@@ -48,6 +48,9 @@ Route::middleware('auth')->group(function () {
     
     // Leaderboard
     Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard');
+    // In routes/web.php
+Route::post('/leaderboard/refresh', [LeaderboardController::class, 'refresh'])
+    ->name('leaderboard.refresh');
     
     // Suggestions
     

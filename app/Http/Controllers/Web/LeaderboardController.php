@@ -4,44 +4,45 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Leaderboard;
-use App\Models\DailyActivity;
-use App\Models\User;
-use Carbon\Carbon;
+use App\Services\LeaderboardService;
+use Illuminate\Http\Request;
 
 class LeaderboardController extends Controller
 {
+    protected $leaderboardService;
+    
+    public function __construct(LeaderboardService $leaderboardService)
+    {
+        $this->middleware('auth');
+        $this->leaderboardService = $leaderboardService;
+    }
+
     /**
-     * Display leaderboard page
+     * Display the leaderboard
      */
     public function index()
     {
-        // Update scores before showing leaderboard
-        $this->updateAllLeaderboards();
-
-        $dailyLeaderboard = Leaderboard::with('user')
-            ->orderBy('daily_score', 'asc')
-            ->take(10)
-            ->get();
-
-        $weeklyLeaderboard = Leaderboard::with('user')
-            ->orderBy('weekly_score', 'asc')
-            ->take(10)
-            ->get();
-
-        $monthlyLeaderboard = Leaderboard::with('user')
-            ->orderBy('monthly_score', 'asc')
-            ->take(10)
-            ->get();
-
-        $allTimeLeaderboard = Leaderboard::with('user')
-            ->orderBy('all_time_score', 'asc')
-            ->take(10)
-            ->get();
-
-        $userLeaderboard = auth()->check()
-            ? Leaderboard::where('user_id', auth()->id())->first()
-            : null;
-
+        // Get Daily Leaderboard (Top 50, ordered by lowest CO2)
+        $dailyLeaderboard = $this->getLeaderboardData('daily_score');
+        
+        // Get Weekly Leaderboard (Top 50)
+        $weeklyLeaderboard = $this->getLeaderboardData('weekly_score');
+        
+        // Get Monthly Leaderboard (Top 50)
+        $monthlyLeaderboard = $this->getLeaderboardData('monthly_score');
+        
+        // Get All-Time Leaderboard (Top 50)
+        $allTimeLeaderboard = $this->getLeaderboardData('all_time_score');
+        
+        // Get Current User's Leaderboard Entry
+        $userLeaderboard = Leaderboard::where('user_id', auth()->id())->first();
+        
+        // If user doesn't have leaderboard entry, create one
+        if (!$userLeaderboard) {
+            $this->leaderboardService->updateUserLeaderboard(auth()->id());
+            $userLeaderboard = Leaderboard::where('user_id', auth()->id())->first();
+        }
+        
         return view('leaderboard.index', compact(
             'dailyLeaderboard',
             'weeklyLeaderboard',
@@ -50,75 +51,92 @@ class LeaderboardController extends Controller
             'userLeaderboard'
         ));
     }
-
+    
     /**
-     * Update leaderboard for all users
+     * Get leaderboard data with proper relationships and stats
      */
-    private function updateAllLeaderboards()
+    private function getLeaderboardData($scoreColumn)
     {
-        foreach (User::pluck('id') as $userId) {
-            $this->updateUserLeaderboard($userId);
+        // Get leaderboard entries ordered by score (ascending - lower is better)
+        $leaderboard = Leaderboard::with('user')
+            ->orderBy($scoreColumn, 'asc')
+            ->limit(50)
+            ->get();
+        
+        // Enhance each entry with additional user data
+        foreach ($leaderboard as $entry) {
+            // Get user stats safely
+            try {
+                if (method_exists($entry->user, 'userStat')) {
+                    $userStat = $entry->user->userStat;
+                    
+                    if ($userStat) {
+                        $entry->user->days_tracked = $userStat->days_tracked;
+                        $entry->user->current_streak = $userStat->current_streak;
+                    } else {
+                        // No stats found, use defaults
+                        $entry->user->days_tracked = 0;
+                        $entry->user->current_streak = 0;
+                        
+                        // Create empty userStat relation for blade
+                        $entry->user->setRelation('userStat', (object)[
+                            'days_tracked' => 0,
+                            'current_streak' => 0,
+                            'total_footprint' => 0
+                        ]);
+                    }
+                } else {
+                    // Relationship doesn't exist
+                    $entry->user->days_tracked = 0;
+                    $entry->user->current_streak = 0;
+                    
+                    $entry->user->setRelation('userStat', (object)[
+                        'days_tracked' => 0,
+                        'current_streak' => 0,
+                        'total_footprint' => 0
+                    ]);
+                }
+            } catch (\Exception $e) {
+                // Error accessing stats, use defaults
+                $entry->user->days_tracked = 0;
+                $entry->user->current_streak = 0;
+                
+                $entry->user->setRelation('userStat', (object)[
+                    'days_tracked' => 0,
+                    'current_streak' => 0,
+                    'total_footprint' => 0
+                ]);
+            }
+            
+            // Get achievements count safely
+            try {
+                if (method_exists($entry->user, 'achievements')) {
+                    $entry->user->achievements_count = $entry->user->achievements()->count();
+                } else {
+                    $entry->user->achievements_count = 0;
+                }
+            } catch (\Exception $e) {
+                $entry->user->achievements_count = 0;
+            }
         }
-
-        $this->updateDailyRanks();
+        
+        return $leaderboard;
     }
-
+    
     /**
-     * Update single user's scores
+     * Manually refresh all leaderboard data (admin function)
+     * You can call this via a route if needed
      */
-    private function updateUserLeaderboard(int $userId)
+    public function refresh()
     {
-        $leaderboard = Leaderboard::firstOrCreate(
-            ['user_id' => $userId],
-            [
-                'daily_score' => 0,
-                'weekly_score' => 0,
-                'monthly_score' => 0,
-                'all_time_score' => 0,
-                'current_rank' => 0,
-                'previous_rank' => 0,
-            ]
-        );
-
-        $leaderboard->update([
-            'daily_score' => round(
-                DailyActivity::where('user_id', $userId)
-                    ->whereDate('activity_date', Carbon::today())
-                    ->sum('carbon_footprint'),
-                2
-            ),
-            'weekly_score' => round(
-                DailyActivity::where('user_id', $userId)
-                    ->where('activity_date', '>=', Carbon::now()->subDays(7))
-                    ->sum('carbon_footprint'),
-                2
-            ),
-            'monthly_score' => round(
-                DailyActivity::where('user_id', $userId)
-                    ->whereYear('activity_date', now()->year)
-                    ->whereMonth('activity_date', now()->month)
-                    ->sum('carbon_footprint'),
-                2
-            ),
-            'all_time_score' => round(
-                DailyActivity::where('user_id', $userId)->sum('carbon_footprint'),
-                2
-            ),
-        ]);
-    }
-
-    /**
-     * Update ranks (daily leaderboard)
-     */
-    private function updateDailyRanks()
-    {
-        $rank = 1;
-
-        Leaderboard::orderBy('daily_score', 'asc')->each(function ($entry) use (&$rank) {
-            $entry->update([
-                'previous_rank' => $entry->current_rank,
-                'current_rank' => $rank++,
-            ]);
-        });
+        try {
+            $this->leaderboardService->updateAllLeaderboards();
+            
+            return redirect()->route('leaderboard')
+                ->with('success', 'Leaderboard refreshed successfully!');
+        } catch (\Exception $e) {
+            return redirect()->route('leaderboard')
+                ->with('error', 'Failed to refresh leaderboard: ' . $e->getMessage());
+        }
     }
 }

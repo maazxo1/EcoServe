@@ -6,88 +6,88 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use Tymon\JWTAuth\Contracts\JWTSubject;
 
-class User extends Authenticatable implements JWTSubject
+class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
-    protected $table = 'users';
-
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<int, string>
+     */
     protected $fillable = [
         'name',
         'email',
         'password',
-        'total_footprint_score',
-        'profile_image',
+        'avatar',
     ];
 
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var array<int, string>
+     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
-        'total_footprint_score' => 'decimal:2',
     ];
 
-    public function getJWTIdentifier()
+    /**
+     * Get the user's statistics
+     */
+    public function userStat()
     {
-        return $this->getKey();
+        return $this->hasOne(UserStat::class);
     }
 
-    public function getJWTCustomClaims()
-    {
-        return [];
-    }
-
+    /**
+     * Get all daily activities for this user
+     */
     public function dailyActivities()
     {
         return $this->hasMany(DailyActivity::class);
     }
 
+    /**
+     * Get the leaderboard entry for this user
+     */
     public function leaderboard()
     {
         return $this->hasOne(Leaderboard::class);
     }
 
+    /**
+     * Get all AI suggestions for this user
+     */
     public function aiSuggestions()
     {
         return $this->hasMany(AiSuggestion::class);
     }
 
+    /**
+     * Get all achievements earned by this user
+     * FIXED: Explicitly specify the pivot table name
+     */
     public function achievements()
     {
-        return $this->hasMany(Achievement::class);
-    }
-
-    public function stats()
-    {
-        return $this->hasOne(UserStat::class);
-    }
-
-    public function getProfilePictureUrlAttribute()
-    {
-        if ($this->profile_image) {
-            return asset('storage/' . $this->profile_image);
-        }
-        return asset('images/default-avatar.png');
-    }
-
-    public function updateFootprintScore()
-    {
-        $totalScore = $this->dailyActivities()->sum('carbon_footprint');
-        $this->total_footprint_score = $totalScore;
-        $this->save();
-        return $totalScore;
-    }
-
-    public function hasLoggedToday()
-    {
-        return $this->dailyActivities()
-            ->whereDate('activity_date', today())
-            ->exists();
+        return $this->belongsToMany(
+            Achievement::class,
+            'achievement_user',  // Specify the correct table name
+            'user_id',
+            'achievement_id'
+        )
+        ->withPivot('earned_at', 'points_earned', 'is_featured')
+        ->withTimestamps();
     }
 }
