@@ -1,1 +1,0 @@
-<?php /**PATH C:\programming\web\eco-footprint-tracker\resources\views/auth/login.blade.php ENDPATH**/ ?>

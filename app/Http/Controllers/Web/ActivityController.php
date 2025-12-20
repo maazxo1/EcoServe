@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\DailyActivity;
+use App\Models\UserStat;
 use Carbon\Carbon;
 
 class ActivityController extends Controller
@@ -14,11 +15,16 @@ class ActivityController extends Controller
      */
     public function index(Request $request)
     {
-        $activities = DailyActivity::where('user_id', $request->user()->id)
-            ->orderBy('date', 'desc')
+        $user = $request->user();
+        
+        $activities = DailyActivity::where('user_id', $user->id)
+            ->orderBy('activity_date', 'desc')
             ->paginate(15);
 
-        return view('activities.index', compact('activities'));
+        $totalFootprint = DailyActivity::where('user_id', $user->id)
+            ->sum('carbon_footprint');
+
+        return view('activities.index', compact('activities', 'totalFootprint'));
     }
 
     /**
@@ -35,38 +41,39 @@ class ActivityController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'date' => 'required|date',
-            'activity_type' => 'required|in:transportation,electricity,diet,waste,water',
-            'transportation_mode' => 'nullable|string',
-            'distance_km' => 'nullable|numeric|min:0',
-            'electricity_kwh' => 'nullable|numeric|min:0',
-            'diet_type' => 'nullable|string',
-            'meals_count' => 'nullable|integer|min:0',
-            'waste_kg' => 'nullable|numeric|min:0',
-            'water_liters' => 'nullable|numeric|min:0',
-            'description' => 'nullable|string|max:500',
+            'activity_date' => 'required|date|before_or_equal:today',
+            'travel_mode' => 'required|in:car,bike,walk,public_transport,motorcycle',
+            'travel_distance' => 'required|numeric|min:0|max:1000',
+            'electricity_usage' => 'required|numeric|min:0|max:500',
+            'diet_type' => 'required|in:vegan,vegetarian,pescatarian,meat_based',
+            'meals_count' => 'required|integer|min:1|max:10',
+            'waste_generated' => 'required|numeric|min:0|max:100',
+            'water_usage' => 'required|numeric|min:0|max:1000',
+            'recycling_done' => 'required|boolean',
         ]);
 
-        // Calculate CO2 (simplified - implement proper calculation service)
-        $co2 = $this->calculateCO2($validated);
+        // Calculate CO2 footprint
+        $carbonFootprint = $this->calculateCarbonFootprint($validated);
 
-        $activity = DailyActivity::create([
+        DailyActivity::create([
             'user_id' => $request->user()->id,
-            'date' => $validated['date'],
-            'activity_type' => $validated['activity_type'],
-            'transportation_mode' => $validated['transportation_mode'] ?? null,
-            'distance_km' => $validated['distance_km'] ?? 0,
-            'electricity_kwh' => $validated['electricity_kwh'] ?? 0,
-            'diet_type' => $validated['diet_type'] ?? null,
-            'meals_count' => $validated['meals_count'] ?? 0,
-            'waste_kg' => $validated['waste_kg'] ?? 0,
-            'water_liters' => $validated['water_liters'] ?? 0,
-            'co2_generated' => $co2,
-            'description' => $validated['description'] ?? null,
+            'activity_date' => $validated['activity_date'],
+            'travel_mode' => $validated['travel_mode'],
+            'travel_distance' => $validated['travel_distance'],
+            'electricity_usage' => $validated['electricity_usage'],
+            'diet_type' => $validated['diet_type'],
+            'meals_count' => $validated['meals_count'],
+            'waste_generated' => $validated['waste_generated'],
+            'water_usage' => $validated['water_usage'],
+            'recycling_done' => $validated['recycling_done'],
+            'carbon_footprint' => $carbonFootprint,
         ]);
+
+        // Update user stats
+        $this->updateUserStats($request->user()->id);
 
         return redirect()->route('activities.index')
-            ->with('success', 'Activity added successfully!');
+            ->with('success', 'Activity logged successfully! 🌱');
     }
 
     /**
@@ -74,12 +81,9 @@ class ActivityController extends Controller
      */
     public function edit($id)
     {
-        $activity = DailyActivity::findOrFail($id);
-        
-        // Ensure user owns this activity
-        if ($activity->user_id !== auth()->id()) {
-            abort(403);
-        }
+        $activity = DailyActivity::where('id', $id)
+            ->where('user_id', auth()->id())
+            ->firstOrFail();
 
         return view('activities.edit', compact('activity'));
     }
@@ -89,42 +93,40 @@ class ActivityController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $activity = DailyActivity::findOrFail($id);
-        
-        // Ensure user owns this activity
-        if ($activity->user_id !== auth()->id()) {
-            abort(403);
-        }
+        $activity = DailyActivity::where('id', $id)
+            ->where('user_id', auth()->id())
+            ->firstOrFail();
 
         $validated = $request->validate([
-            'date' => 'required|date',
-            'activity_type' => 'required|in:transportation,electricity,diet,waste,water',
-            'transportation_mode' => 'nullable|string',
-            'distance_km' => 'nullable|numeric|min:0',
-            'electricity_kwh' => 'nullable|numeric|min:0',
-            'diet_type' => 'nullable|string',
-            'meals_count' => 'nullable|integer|min:0',
-            'waste_kg' => 'nullable|numeric|min:0',
-            'water_liters' => 'nullable|numeric|min:0',
-            'description' => 'nullable|string|max:500',
+            'activity_date' => 'required|date|before_or_equal:today',
+            'travel_mode' => 'required|in:car,bike,walk,public_transport,motorcycle',
+            'travel_distance' => 'required|numeric|min:0|max:1000',
+            'electricity_usage' => 'required|numeric|min:0|max:500',
+            'diet_type' => 'required|in:vegan,vegetarian,pescatarian,meat_based',
+            'meals_count' => 'required|integer|min:1|max:10',
+            'waste_generated' => 'required|numeric|min:0|max:100',
+            'water_usage' => 'required|numeric|min:0|max:1000',
+            'recycling_done' => 'required|boolean',
         ]);
 
         // Recalculate CO2
-        $co2 = $this->calculateCO2($validated);
+        $carbonFootprint = $this->calculateCarbonFootprint($validated);
 
         $activity->update([
-            'date' => $validated['date'],
-            'activity_type' => $validated['activity_type'],
-            'transportation_mode' => $validated['transportation_mode'] ?? null,
-            'distance_km' => $validated['distance_km'] ?? 0,
-            'electricity_kwh' => $validated['electricity_kwh'] ?? 0,
-            'diet_type' => $validated['diet_type'] ?? null,
-            'meals_count' => $validated['meals_count'] ?? 0,
-            'waste_kg' => $validated['waste_kg'] ?? 0,
-            'water_liters' => $validated['water_liters'] ?? 0,
-            'co2_generated' => $co2,
-            'description' => $validated['description'] ?? null,
+            'activity_date' => $validated['activity_date'],
+            'travel_mode' => $validated['travel_mode'],
+            'travel_distance' => $validated['travel_distance'],
+            'electricity_usage' => $validated['electricity_usage'],
+            'diet_type' => $validated['diet_type'],
+            'meals_count' => $validated['meals_count'],
+            'waste_generated' => $validated['waste_generated'],
+            'water_usage' => $validated['water_usage'],
+            'recycling_done' => $validated['recycling_done'],
+            'carbon_footprint' => $carbonFootprint,
         ]);
+
+        // Update user stats
+        $this->updateUserStats($request->user()->id);
 
         return redirect()->route('activities.index')
             ->with('success', 'Activity updated successfully!');
@@ -135,66 +137,133 @@ class ActivityController extends Controller
      */
     public function destroy($id)
     {
-        $activity = DailyActivity::findOrFail($id);
-        
-        // Ensure user owns this activity
-        if ($activity->user_id !== auth()->id()) {
-            abort(403);
-        }
+        $activity = DailyActivity::where('id', $id)
+            ->where('user_id', auth()->id())
+            ->firstOrFail();
 
         $activity->delete();
+
+        // Update user stats
+        $this->updateUserStats(auth()->id());
 
         return redirect()->route('activities.index')
             ->with('success', 'Activity deleted successfully!');
     }
 
     /**
-     * Simplified CO2 calculation
-     * TODO: Implement proper CarbonCalculationService
+     * Calculate carbon footprint based on activity data
      */
-    private function calculateCO2($data)
+    private function calculateCarbonFootprint($data)
     {
         $co2 = 0;
 
-        // Transportation (car: 0.2 kg CO2/km, bus: 0.1 kg CO2/km)
-        if (isset($data['distance_km'])) {
-            $factor = match($data['transportation_mode'] ?? 'car') {
-                'car' => 0.2,
-                'bus' => 0.1,
-                'train' => 0.05,
-                'bike' => 0,
-                'walk' => 0,
-                default => 0.2,
-            };
-            $co2 += $data['distance_km'] * $factor;
-        }
+        // Travel emissions (kg CO2 per km)
+        $travelEmissions = [
+            'car' => 0.21,
+            'motorcycle' => 0.15,
+            'public_transport' => 0.05,
+            'bike' => 0,
+            'walk' => 0,
+        ];
+        $co2 += ($data['travel_distance'] ?? 0) * ($travelEmissions[$data['travel_mode']] ?? 0);
 
-        // Electricity (0.5 kg CO2/kWh average)
-        if (isset($data['electricity_kwh'])) {
-            $co2 += $data['electricity_kwh'] * 0.5;
-        }
+        // Electricity emissions (0.5 kg CO2 per kWh)
+        $co2 += ($data['electricity_usage'] ?? 0) * 0.5;
 
-        // Diet (meat: 3 kg CO2/meal, vegetarian: 1.5 kg CO2/meal, vegan: 1 kg CO2/meal)
-        if (isset($data['meals_count'])) {
-            $factor = match($data['diet_type'] ?? 'meat') {
-                'meat' => 3,
-                'vegetarian' => 1.5,
-                'vegan' => 1,
-                default => 2,
-            };
-            $co2 += $data['meals_count'] * $factor;
-        }
+        // Diet emissions (kg CO2 per meal)
+        $dietEmissions = [
+            'vegan' => 1.5,
+            'vegetarian' => 2.5,
+            'pescatarian' => 3.0,
+            'meat_based' => 5.0,
+        ];
+        $co2 += ($data['meals_count'] ?? 0) * ($dietEmissions[$data['diet_type']] ?? 0);
 
-        // Waste (0.5 kg CO2/kg waste)
-        if (isset($data['waste_kg'])) {
-            $co2 += $data['waste_kg'] * 0.5;
+        // Waste emissions (0.5 kg CO2 per kg waste, reduced if recycling)
+        $wasteEmission = ($data['waste_generated'] ?? 0) * 0.5;
+        if ($data['recycling_done']) {
+            $wasteEmission *= 0.5; // 50% reduction with recycling
         }
+        $co2 += $wasteEmission;
 
-        // Water (0.001 kg CO2/liter)
-        if (isset($data['water_liters'])) {
-            $co2 += $data['water_liters'] * 0.001;
-        }
+        // Water usage (0.001 kg CO2 per liter)
+        $co2 += ($data['water_usage'] ?? 0) * 0.001;
 
         return round($co2, 2);
+    }
+
+    /**
+     * Update user statistics
+     */
+    private function updateUserStats($userId)
+    {
+        $userStat = UserStat::firstOrCreate(
+            ['user_id' => $userId],
+            [
+                'total_days_tracked' => 0,
+                'best_streak' => 0,
+                'current_streak' => 0,
+                'total_co2_saved' => 0,
+                'trees_equivalent' => 0,
+            ]
+        );
+
+        // Calculate total days tracked
+        $totalDays = DailyActivity::where('user_id', $userId)
+            ->distinct('activity_date')
+            ->count('activity_date');
+
+        $userStat->total_days_tracked = $totalDays;
+
+        // Calculate streak
+        $streak = $this->calculateStreak($userId);
+        $userStat->current_streak = $streak;
+        $userStat->best_streak = max($userStat->best_streak, $streak);
+
+        // Calculate total CO2 (comparison to average)
+        $userTotal = DailyActivity::where('user_id', $userId)->sum('carbon_footprint');
+        $averageDaily = 50; // Average person's daily CO2 in kg
+        $expectedTotal = $totalDays * $averageDaily;
+        $co2Saved = max(0, $expectedTotal - $userTotal);
+        
+        $userStat->total_co2_saved = round($co2Saved, 2);
+        $userStat->trees_equivalent = round($co2Saved / 20, 2);
+
+        $userStat->save();
+    }
+
+    /**
+     * Calculate current streak
+     */
+    private function calculateStreak($userId)
+    {
+        $activities = DailyActivity::where('user_id', $userId)
+            ->orderBy('activity_date', 'desc')
+            ->pluck('activity_date')
+            ->map(function($date) {
+                return Carbon::parse($date)->format('Y-m-d');
+            })
+            ->unique()
+            ->values();
+
+        if ($activities->isEmpty()) {
+            return 0;
+        }
+
+        $streak = 0;
+        $currentDate = Carbon::today();
+
+        foreach ($activities as $activityDate) {
+            $date = Carbon::parse($activityDate);
+            
+            if ($date->isSameDay($currentDate) || $date->isSameDay($currentDate->copy()->subDay())) {
+                $streak++;
+                $currentDate = $date->copy()->subDay();
+            } else {
+                break;
+            }
+        }
+
+        return $streak;
     }
 }

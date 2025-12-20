@@ -50,14 +50,19 @@ Route::middleware('auth')->group(function () {
     Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard');
     
     // Suggestions
-    Route::get('/suggestions', [SuggestionController::class, 'index'])->name('suggestions');
-    Route::post('/suggestions/{id}/complete', [SuggestionController::class, 'complete'])->name('suggestions.complete');
+    
+Route::get('/suggestions', [SuggestionController::class, 'index'])->name('suggestions');
+Route::post('/suggestions/{id}/complete', [SuggestionController::class, 'complete'])->name('suggestions.complete');
+Route::post('/suggestions/generate', [SuggestionController::class, 'generate'])->name('suggestions.generate');
     
     // Achievements
     Route::get('/achievements', [AchievementController::class, 'index'])->name('achievements');
     
     // Profile
-    Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
-    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::post('/profile/avatar', [ProfileController::class, 'uploadAvatar'])->name('profile.avatar');
+// Profile Routes
+Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
+Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+Route::post('/profile/avatar', [ProfileController::class, 'uploadAvatar'])->name('profile.avatar');
+Route::delete('/profile/avatar', [ProfileController::class, 'deleteAvatar'])->name('profile.avatar.delete');
 });
