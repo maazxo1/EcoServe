@@ -249,6 +249,25 @@ unset($__errorArgs, $__bag); ?>"
     color: #64748b;
 }
 
+/* Override browser autofill styles */
+.form-input:-webkit-autofill,
+.form-input:-webkit-autofill:hover,
+.form-input:-webkit-autofill:focus,
+.form-input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px rgba(30,41,59,.6) inset !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    caret-color: #f8fafc !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+/* For Firefox */
+.form-input:-moz-autofill,
+.form-input:-moz-autofill:hover,
+.form-input:-moz-autofill:focus {
+    box-shadow: 0 0 0 30px rgba(30,41,59,.6) inset !important;
+    color: #f8fafc !important;
+}
+
 .remember-row {
     display: flex;
     align-items: center;

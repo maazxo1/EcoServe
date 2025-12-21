@@ -3,7 +3,7 @@
         'name' => 'eco/footprint-tracker',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '9a8949af2382d979d1d8c9b22ea977c984383115',
+        'reference' => 'eafa960d01293353b1cb6fd1a26649721e2453a3',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -79,7 +79,7 @@
         'eco/footprint-tracker' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '9a8949af2382d979d1d8c9b22ea977c984383115',
+            'reference' => 'eafa960d01293353b1cb6fd1a26649721e2453a3',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
