@@ -2,60 +2,41 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Carbon\Carbon;
 
 class Achievement extends Model
 {
-    /**
-     * The table associated with the model.
-     */
-    protected $table = 'achievements';
+    use HasFactory;
 
-    /**
-     * Indicates if the model should be timestamped.
-     */
-    public $timestamps = false;
-
-    /**
-     * The attributes that are mass assignable.
-     */
     protected $fillable = [
-        'user_id',
-        'badge_name',
-        'badge_description',
+        'name',
+        'description',
         'badge_icon',
         'badge_type',
-        'earned_at',
+        'badge_color',
+        'badge_gradient',
+        'criteria_type',
+        'criteria_value',
+        'category',
+        'points',
+        'rarity'
     ];
 
-    /**
-     * The attributes that should be cast.
-     */
     protected $casts = [
         'earned_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     /**
-     * Get the user that owns the achievement.
+     * Users who have earned this achievement
      */
-    public function user()
+    public function users()
     {
-        return $this->belongsTo(User::class);
-    }
-
-    /**
-     * Get badge color based on type
-     */
-    public function getBadgeColorAttribute()
-    {
-        return match($this->badge_type) {
-            'bronze' => 'warning',
-            'silver' => 'secondary',
-            'gold' => 'warning',
-            'platinum' => 'primary',
-            default => 'info'
-        };
+        return $this->belongsToMany(User::class, 'achievement_user')
+            ->withPivot('earned_at', 'points_earned', 'is_featured')
+            ->withTimestamps();
     }
 
     /**
@@ -63,7 +44,7 @@ class Achievement extends Model
      */
     public function getBadgeGradientAttribute()
     {
-        return match($this->badge_type) {
+        return match($this->badge_type ?? 'default') {
             'bronze' => 'linear-gradient(135deg, #CD7F32 0%, #8B4513 100%)',
             'silver' => 'linear-gradient(135deg, #C0C0C0 0%, #808080 100%)',
             'gold' => 'linear-gradient(135deg, #FFD700 0%, #FFA500 100%)',
@@ -77,7 +58,7 @@ class Achievement extends Model
      */
     public function getFormattedDateAttribute()
     {
-        return $this->earned_at->format('M d, Y');
+        return $this->earned_at ? $this->earned_at->format('M d, Y') : null;
     }
 
     /**
@@ -85,6 +66,6 @@ class Achievement extends Model
      */
     public function getTimeSinceAttribute()
     {
-        return $this->earned_at->diffForHumans();
+        return $this->earned_at ? $this->earned_at->diffForHumans() : 'Not earned yet';
     }
 }
