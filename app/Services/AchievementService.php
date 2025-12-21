@@ -233,7 +233,7 @@ class AchievementService
         $user = User::find($userId);
         if (!$user) return 0;
         
-        return $user->achievements()->sum('achievement_user.points_earned') ?? 0;
+        return $user->achievements()->sum('user_achievements.points_earned') ?? 0;
     }
     
     /**
