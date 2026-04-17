@@ -8,7 +8,7 @@
 [![PHP](https://img.shields.io/badge/PHP-8.1+-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://php.net)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0+-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://mysql.com)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)](https://getbootstrap.com)
-[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+[![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-red?style=for-the-badge)]()
 
 [Features](#-features) • [Tech Stack](#-tech-stack) • [Getting Started](#-getting-started) • [Screenshots](#-screenshots) • [Architecture](#-architecture) • [Contributing](#-contributing)
 
@@ -329,7 +329,7 @@ php artisan test
 
 ## Contributing
 
-Contributions are welcome.
+Contributions are welcome with permission. Please open an issue first to discuss what you'd like to change.
 
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feature/your-feature`
@@ -343,7 +343,9 @@ Please ensure your code follows PSR-12 coding standards and includes relevant te
 
 ## License
 
-This project is open-source and available under the [MIT License](LICENSE).
+Copyright © 2025 [maazxo1](https://github.com/maazxo1). All rights reserved.
+
+Unauthorized copying, distribution, or modification of this project, via any medium, is strictly prohibited without explicit written permission from the author.
 
 ---
 
