@@ -17,34 +17,17 @@ class AiSuggestion extends Model
     protected $table = 'ai_suggestions';
 
     /**
-     * Indicates if the model should be timestamped.
-     * Table only has 'created_at' and 'completed_at', not 'updated_at'
-     *
-     * @var bool
-     */
-    public $timestamps = false;
-
-    /**
-     * The name of the "created at" column.
-     *
-     * @var string
-     */
-    const CREATED_AT = 'created_at';
-
-    /**
      * The attributes that are mass assignable.
      *
      * @var array
      */
     protected $fillable = [
         'user_id',
-        'category',
         'suggestion_text',
-        'estimated_reduction',
+        'category',
         'priority',
-        'is_completed',
-        'completed_at',
-        'created_at',
+        'is_read',
+        'is_applied',
     ];
 
     /**
@@ -53,10 +36,8 @@ class AiSuggestion extends Model
      * @var array
      */
     protected $casts = [
-        'estimated_reduction' => 'decimal:2',
-        'is_completed' => 'boolean',
-        'completed_at' => 'datetime',
-        'created_at' => 'datetime',
+        'is_read' => 'boolean',
+        'is_applied' => 'boolean',
     ];
 
     /**
@@ -68,19 +49,35 @@ class AiSuggestion extends Model
     }
 
     /**
-     * Scope to get pending suggestions
+     * Scope to get unread suggestions
      */
-    public function scopePending($query)
+    public function scopeUnread($query)
     {
-        return $query->where('is_completed', false);
+        return $query->where('is_read', false);
     }
 
     /**
-     * Scope to get completed suggestions
+     * Scope to get read suggestions
      */
-    public function scopeCompleted($query)
+    public function scopeRead($query)
     {
-        return $query->where('is_completed', true);
+        return $query->where('is_read', true);
+    }
+
+    /**
+     * Scope to get unapplied suggestions
+     */
+    public function scopeUnapplied($query)
+    {
+        return $query->where('is_applied', false);
+    }
+
+    /**
+     * Scope to get applied suggestions
+     */
+    public function scopeApplied($query)
+    {
+        return $query->where('is_applied', true);
     }
 
     /**
@@ -108,12 +105,22 @@ class AiSuggestion extends Model
     }
 
     /**
-     * Mark suggestion as completed
+     * Mark suggestion as read
      */
-    public function markAsCompleted()
+    public function markAsRead()
     {
-        $this->is_completed = true;
-        $this->completed_at = now();
+        $this->is_read = true;
+        $this->save();
+
+        return $this;
+    }
+
+    /**
+     * Mark suggestion as applied
+     */
+    public function markAsApplied()
+    {
+        $this->is_applied = true;
         $this->save();
 
         return $this;

@@ -10,36 +10,29 @@ class UserStat extends Model
     use HasFactory;
 
     protected $table = 'user_stats';
-    
-    // Disable Laravel's automatic timestamp management
-    public $timestamps = false;
 
     protected $fillable = [
         'user_id',
-        'total_days_tracked',
-        'best_streak',
+        'total_footprint',
+        'average_daily',
+        'days_tracked',
         'current_streak',
-        'total_co2_saved',
-        'trees_equivalent',
+        'best_streak',
+        'total_points',
+        'achievements_count',
+        'last_activity_date',
     ];
 
     protected $casts = [
-        'total_days_tracked' => 'integer',
-        'best_streak' => 'integer',
+        'total_footprint' => 'decimal:2',
+        'average_daily' => 'decimal:2',
+        'days_tracked' => 'integer',
         'current_streak' => 'integer',
-        'total_co2_saved' => 'decimal:2',
-        'trees_equivalent' => 'decimal:2',
+        'best_streak' => 'integer',
+        'total_points' => 'integer',
+        'achievements_count' => 'integer',
+        'last_activity_date' => 'date',
     ];
-
-    // Manually update updated_at when saving
-    protected static function boot()
-    {
-        parent::boot();
-        
-        static::saving(function ($model) {
-            $model->updated_at = now();
-        });
-    }
 
     public function user()
     {

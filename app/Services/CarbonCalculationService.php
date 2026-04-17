@@ -67,17 +67,18 @@ class CarbonCalculationService
     /**
      * Calculate carbon footprint from waste
      */
-    public function calculateWasteFootprint($wasteGenerated, $recyclingDone = false)
+    public function calculateWasteFootprint($wasteGenerated, $recycledAmount = 0)
     {
         if (!$wasteGenerated || $wasteGenerated <= 0) {
             return 0;
         }
 
         $footprint = $this->factors['waste'] * $wasteGenerated;
-        
-        // Reduce by 30% if recycling is done
-        if ($recyclingDone) {
-            $footprint *= 0.7;
+
+        // Reduce by the proportion recycled
+        if ($recycledAmount > 0) {
+            $recyclingPercentage = min(1, $recycledAmount / $wasteGenerated);
+            $footprint *= (1 - ($recyclingPercentage * 0.3)); // 30% reduction for recycled portion
         }
 
         return round($footprint, 2);
@@ -98,32 +99,23 @@ class CarbonCalculationService
     /**
      * Calculate total carbon footprint
      */
-    public function calculateTotalFootprint($activityData)
-    {
-        $travelFootprint = $this->calculateTravelFootprint(
-            $activityData['travel_mode'] ?? 'walk',
-            $activityData['travel_distance'] ?? 0
-        );
+    public function calculateTotalFootprint(
+        $transportMode,
+        $distanceKm,
+        $electricityKwh,
+        $mealsType,
+        $mealsCount,
+        $wasteKg,
+        $recycledKg,
+        $waterLiters
+    ) {
+        $travelFootprint = $this->calculateTravelFootprint($transportMode, $distanceKm);
+        $electricityFootprint = $this->calculateElectricityFootprint($electricityKwh);
+        $dietFootprint = $this->calculateDietFootprint($mealsType, $mealsCount);
+        $wasteFootprint = $this->calculateWasteFootprint($wasteKg, $recycledKg);
+        $waterFootprint = $this->calculateWaterFootprint($waterLiters);
 
-        $electricityFootprint = $this->calculateElectricityFootprint(
-            $activityData['electricity_usage'] ?? 0
-        );
-
-        $dietFootprint = $this->calculateDietFootprint(
-            $activityData['diet_type'] ?? 'meat_based',
-            $activityData['meals_count'] ?? 3
-        );
-
-        $wasteFootprint = $this->calculateWasteFootprint(
-            $activityData['waste_generated'] ?? 0,
-            $activityData['recycling_done'] ?? false
-        );
-
-        $waterFootprint = $this->calculateWaterFootprint(
-            $activityData['water_usage'] ?? 0
-        );
-
-        $totalFootprint = $travelFootprint + $electricityFootprint + $dietFootprint + 
+        $totalFootprint = $travelFootprint + $electricityFootprint + $dietFootprint +
                          $wasteFootprint + $waterFootprint;
 
         return round($totalFootprint, 2);

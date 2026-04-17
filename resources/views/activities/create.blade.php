@@ -30,15 +30,15 @@
                     <i class="bi bi-calendar3"></i>
                     Activity Date
                 </label>
-                <input 
-                    type="date" 
-                    class="form-input @error('activity_date') error @enderror" 
-                    name="activity_date" 
-                    value="{{ old('activity_date', date('Y-m-d')) }}"
+                <input
+                    type="date"
+                    class="form-input @error('date') error @enderror"
+                    name="date"
+                    value="{{ old('date', date('Y-m-d')) }}"
                     max="{{ date('Y-m-d') }}"
                     required
                 >
-                @error('activity_date')
+                @error('date')
                     <span class="error-message">{{ $message }}</span>
                 @enderror
             </div>
@@ -53,31 +53,31 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label class="form-label">Mode of Transportation</label>
-                            <select class="form-input @error('travel_mode') error @enderror" id="travel_mode" name="travel_mode" required>
+                            <select class="form-input @error('transport_mode') error @enderror" id="transport_mode" name="transport_mode" required>
                                 <option value="">Choose...</option>
-                                <option value="walk" {{ old('travel_mode') == 'walk' ? 'selected' : '' }}>🚶 Walk</option>
-                                <option value="bike" {{ old('travel_mode') == 'bike' ? 'selected' : '' }}>🚲 Bicycle</option>
-                                <option value="public_transport" {{ old('travel_mode') == 'public_transport' ? 'selected' : '' }}>🚌 Public Transport</option>
-                                <option value="motorcycle" {{ old('travel_mode') == 'motorcycle' ? 'selected' : '' }}>🏍️ Motorcycle</option>
-                                <option value="car" {{ old('travel_mode') == 'car' ? 'selected' : '' }}>🚗 Car</option>
+                                <option value="walk" {{ old('transport_mode') == 'walk' ? 'selected' : '' }}>🚶 Walk</option>
+                                <option value="bike" {{ old('transport_mode') == 'bike' ? 'selected' : '' }}>🚲 Bicycle</option>
+                                <option value="public_transport" {{ old('transport_mode') == 'public_transport' ? 'selected' : '' }}>🚌 Public Transport</option>
+                                <option value="motorcycle" {{ old('transport_mode') == 'motorcycle' ? 'selected' : '' }}>🏍️ Motorcycle</option>
+                                <option value="car" {{ old('transport_mode') == 'car' ? 'selected' : '' }}>🚗 Car</option>
                             </select>
-                            @error('travel_mode')
+                            @error('transport_mode')
                                 <span class="error-message">{{ $message }}</span>
                             @enderror
                         </div>
 
                         <div class="form-group">
                             <label class="form-label">Distance Traveled (km)</label>
-                            <input 
-                                type="number" 
-                                class="form-input @error('travel_distance') error @enderror" 
-                                id="travel_distance" 
-                                name="travel_distance" 
-                                value="{{ old('travel_distance', 0) }}"
+                            <input
+                                type="number"
+                                class="form-input @error('distance_km') error @enderror"
+                                id="distance_km"
+                                name="distance_km"
+                                value="{{ old('distance_km', 0) }}"
                                 min="0" max="1000" step="0.1"
                                 required
                             >
-                            @error('travel_distance')
+                            @error('distance_km')
                                 <span class="error-message">{{ $message }}</span>
                             @enderror
                         </div>
@@ -94,17 +94,17 @@
                 <div class="category-body">
                     <div class="form-group">
                         <label class="form-label">Electricity Usage (kWh)</label>
-                        <input 
-                            type="number" 
-                            class="form-input @error('electricity_usage') error @enderror" 
-                            id="electricity_usage" 
-                            name="electricity_usage" 
-                            value="{{ old('electricity_usage', 0) }}"
+                        <input
+                            type="number"
+                            class="form-input @error('electricity_kwh') error @enderror"
+                            id="electricity_kwh"
+                            name="electricity_kwh"
+                            value="{{ old('electricity_kwh', 0) }}"
                             min="0" max="500" step="0.1"
                             required
                         >
                         <span class="form-hint">Average household: 10-30 kWh/day</span>
-                        @error('electricity_usage')
+                        @error('electricity_kwh')
                             <span class="error-message">{{ $message }}</span>
                         @enderror
                     </div>
@@ -121,25 +121,25 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label class="form-label">Diet Type</label>
-                            <select class="form-input @error('diet_type') error @enderror" id="diet_type" name="diet_type" required>
+                            <select class="form-input @error('meals_type') error @enderror" id="meals_type" name="meals_type" required>
                                 <option value="">Choose...</option>
-                                <option value="vegan" {{ old('diet_type') == 'vegan' ? 'selected' : '' }}>🌱 Vegan</option>
-                                <option value="vegetarian" {{ old('diet_type') == 'vegetarian' ? 'selected' : '' }}>🥗 Vegetarian</option>
-                                <option value="pescatarian" {{ old('diet_type') == 'pescatarian' ? 'selected' : '' }}>🐟 Pescatarian</option>
-                                <option value="meat_based" {{ old('diet_type') == 'meat_based' ? 'selected' : '' }}>🍖 Meat-Based</option>
+                                <option value="vegan" {{ old('meals_type') == 'vegan' ? 'selected' : '' }}>🌱 Vegan</option>
+                                <option value="vegetarian" {{ old('meals_type') == 'vegetarian' ? 'selected' : '' }}>🥗 Vegetarian</option>
+                                <option value="pescatarian" {{ old('meals_type') == 'pescatarian' ? 'selected' : '' }}>🐟 Pescatarian</option>
+                                <option value="meat_based" {{ old('meals_type') == 'meat_based' ? 'selected' : '' }}>🍖 Meat-Based</option>
                             </select>
-                            @error('diet_type')
+                            @error('meals_type')
                                 <span class="error-message">{{ $message }}</span>
                             @enderror
                         </div>
 
                         <div class="form-group">
                             <label class="form-label">Number of Meals</label>
-                            <input 
-                                type="number" 
-                                class="form-input @error('meals_count') error @enderror" 
-                                id="meals_count" 
-                                name="meals_count" 
+                            <input
+                                type="number"
+                                class="form-input @error('meals_count') error @enderror"
+                                id="meals_count"
+                                name="meals_count"
                                 value="{{ old('meals_count', 3) }}"
                                 min="1" max="10"
                                 required
@@ -162,36 +162,33 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label class="form-label">Waste Generated (kg)</label>
-                            <input 
-                                type="number" 
-                                class="form-input @error('waste_generated') error @enderror" 
-                                id="waste_generated" 
-                                name="waste_generated" 
-                                value="{{ old('waste_generated', 0) }}"
+                            <input
+                                type="number"
+                                class="form-input @error('waste_kg') error @enderror"
+                                id="waste_kg"
+                                name="waste_kg"
+                                value="{{ old('waste_kg', 0) }}"
                                 min="0" max="100" step="0.1"
                                 required
                             >
                             <span class="form-hint">Average: 1-2 kg/day</span>
-                            @error('waste_generated')
+                            @error('waste_kg')
                                 <span class="error-message">{{ $message }}</span>
                             @enderror
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label">Recycling</label>
-                            <label class="switch-label">
-                                <input 
-                                    type="checkbox" 
-                                    class="switch-input @error('recycling_done') error @enderror" 
-                                    id="recycling_done" 
-                                    name="recycling_done"
-                                    value="1"
-                                    {{ old('recycling_done') ? 'checked' : '' }}
-                                >
-                                <span class="switch-slider"></span>
-                                <span class="switch-text">Did you recycle today?</span>
-                            </label>
-                            @error('recycling_done')
+                            <label class="form-label">Recycled Amount (kg)</label>
+                            <input
+                                type="number"
+                                class="form-input @error('recycled_kg') error @enderror"
+                                id="recycled_kg"
+                                name="recycled_kg"
+                                value="{{ old('recycled_kg', 0) }}"
+                                min="0" max="100" step="0.1"
+                            >
+                            <span class="form-hint">How much did you recycle?</span>
+                            @error('recycled_kg')
                                 <span class="error-message">{{ $message }}</span>
                             @enderror
                         </div>
@@ -208,17 +205,17 @@
                 <div class="category-body">
                     <div class="form-group">
                         <label class="form-label">Water Usage (liters)</label>
-                        <input 
-                            type="number" 
-                            class="form-input @error('water_usage') error @enderror" 
-                            id="water_usage" 
-                            name="water_usage" 
-                            value="{{ old('water_usage', 0) }}"
+                        <input
+                            type="number"
+                            class="form-input @error('water_liters') error @enderror"
+                            id="water_liters"
+                            name="water_liters"
+                            value="{{ old('water_liters', 0) }}"
                             min="0" max="1000" step="1"
                             required
                         >
                         <span class="form-hint">Average: 50-100 liters/day</span>
-                        @error('water_usage')
+                        @error('water_liters')
                             <span class="error-message">{{ $message }}</span>
                         @enderror
                     </div>
@@ -257,29 +254,29 @@ document.getElementById('activityForm').addEventListener('input', calculateCarbo
 
 function calculateCarbon() {
     let co2 = 0;
-    
-    const travelMode = document.getElementById('travel_mode').value;
-    const travelDistance = parseFloat(document.getElementById('travel_distance').value) || 0;
+
+    const transportMode = document.getElementById('transport_mode').value;
+    const distanceKm = parseFloat(document.getElementById('distance_km').value) || 0;
     const travelEmissions = {'car': 0.21, 'motorcycle': 0.15, 'public_transport': 0.05, 'bike': 0, 'walk': 0};
-    co2 += travelDistance * (travelEmissions[travelMode] || 0);
-    
-    const electricity = parseFloat(document.getElementById('electricity_usage').value) || 0;
-    co2 += electricity * 0.5;
-    
-    const dietType = document.getElementById('diet_type').value;
+    co2 += distanceKm * (travelEmissions[transportMode] || 0);
+
+    const electricityKwh = parseFloat(document.getElementById('electricity_kwh').value) || 0;
+    co2 += electricityKwh * 0.5;
+
+    const mealsType = document.getElementById('meals_type').value;
     const mealsCount = parseInt(document.getElementById('meals_count').value) || 0;
     const dietEmissions = {'vegan': 1.5, 'vegetarian': 2.5, 'pescatarian': 3.0, 'meat_based': 5.0};
-    co2 += mealsCount * (dietEmissions[dietType] || 0);
-    
-    const waste = parseFloat(document.getElementById('waste_generated').value) || 0;
-    const recycling = document.getElementById('recycling_done').checked;
-    let wasteEmission = waste * 0.5;
-    if (recycling) wasteEmission *= 0.5;
-    co2 += wasteEmission;
-    
-    const water = parseFloat(document.getElementById('water_usage').value) || 0;
-    co2 += water * 0.001;
-    
+    co2 += mealsCount * (dietEmissions[mealsType] || 0);
+
+    const wasteKg = parseFloat(document.getElementById('waste_kg').value) || 0;
+    const recycledKg = parseFloat(document.getElementById('recycled_kg').value) || 0;
+    let wasteEmission = wasteKg * 0.5;
+    wasteEmission -= recycledKg * 0.25; // Reduce emissions by recycling
+    co2 += Math.max(0, wasteEmission);
+
+    const waterLiters = parseFloat(document.getElementById('water_liters').value) || 0;
+    co2 += waterLiters * 0.001;
+
     document.getElementById('carbonPreview').textContent = co2.toFixed(2) + ' kg CO₂';
 }
 

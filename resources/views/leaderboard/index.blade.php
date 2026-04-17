@@ -19,79 +19,44 @@
     @if($userLeaderboard)
         <div class="your-rank-card">
             <div class="rank-badge">
-                <div class="rank-number">#{{ $userLeaderboard->current_rank }}</div>
+                <div class="rank-number">#{{ $userLeaderboard->rank }}</div>
                 <div class="rank-label">Your Rank</div>
-                @if($userLeaderboard->current_rank <= 3)
+                @if($userLeaderboard->rank <= 3)
                     <div class="crown-icon">👑</div>
                 @endif
             </div>
             <div class="rank-stats">
                 <div class="rank-stat">
-                    <span class="stat-label">Daily</span>
-                    <span class="stat-value">{{ number_format($userLeaderboard->daily_score, 1) }} kg</span>
+                    <span class="stat-label">Total Points</span>
+                    <span class="stat-value">{{ number_format($userLeaderboard->total_points) }}</span>
                 </div>
                 <div class="rank-stat">
-                    <span class="stat-label">Weekly</span>
-                    <span class="stat-value">{{ number_format($userLeaderboard->weekly_score, 1) }} kg</span>
+                    <span class="stat-label">CO₂ Saved</span>
+                    <span class="stat-value">{{ number_format($userLeaderboard->total_co2_saved, 1) }} kg</span>
                 </div>
                 <div class="rank-stat">
-                    <span class="stat-label">Monthly</span>
-                    <span class="stat-value">{{ number_format($userLeaderboard->monthly_score, 1) }} kg</span>
+                    <span class="stat-label">Streak</span>
+                    <span class="stat-value">{{ $userLeaderboard->streak_days }} days</span>
                 </div>
                 <div class="rank-stat">
-                    <span class="stat-label">All-Time</span>
-                    <span class="stat-value">{{ number_format($userLeaderboard->all_time_score, 1) }} kg</span>
+                    <span class="stat-label">Achievements</span>
+                    <span class="stat-value">{{ $userLeaderboard->achievements_count }}</span>
                 </div>
             </div>
         </div>
     @endif
 
-    <!-- Leaderboard Tabs -->
+    <!-- Leaderboard Table -->
     <div class="leaderboard-tabs-card">
         <div class="tabs-header">
-            <ul class="premium-tabs" id="leaderboardTabs" role="tablist">
-                <li class="tab-item" role="presentation">
-                    <button class="tab-button active" id="daily-tab" data-bs-toggle="tab" data-bs-target="#daily" type="button">
-                        <i class="bi bi-sun-fill"></i>
-                        <span>Daily</span>
-                    </button>
-                </li>
-                <li class="tab-item" role="presentation">
-                    <button class="tab-button" id="weekly-tab" data-bs-toggle="tab" data-bs-target="#weekly" type="button">
-                        <i class="bi bi-calendar-week-fill"></i>
-                        <span>Weekly</span>
-                    </button>
-                </li>
-                <li class="tab-item" role="presentation">
-                    <button class="tab-button" id="monthly-tab" data-bs-toggle="tab" data-bs-target="#monthly" type="button">
-                        <i class="bi bi-calendar-month-fill"></i>
-                        <span>Monthly</span>
-                    </button>
-                </li>
-                <li class="tab-item" role="presentation">
-                    <button class="tab-button" id="alltime-tab" data-bs-toggle="tab" data-bs-target="#alltime" type="button">
-                        <i class="bi bi-infinity"></i>
-                        <span>All-Time</span>
-                    </button>
-                </li>
-            </ul>
+            <h3 style="color: #f1f5f9; margin: 0; font-weight: 700;">
+                <i class="bi bi-trophy-fill" style="color: #f59e0b;"></i>
+                Top Eco Champions
+            </h3>
         </div>
 
         <div class="tabs-content">
-            <div class="tab-content" id="leaderboardTabContent">
-                <div class="tab-pane fade show active" id="daily" role="tabpanel">
-                    @include('leaderboard.partials.table', ['leaderboard' => $dailyLeaderboard, 'period' => 'daily'])
-                </div>
-                <div class="tab-pane fade" id="weekly" role="tabpanel">
-                    @include('leaderboard.partials.table', ['leaderboard' => $weeklyLeaderboard, 'period' => 'weekly'])
-                </div>
-                <div class="tab-pane fade" id="monthly" role="tabpanel">
-                    @include('leaderboard.partials.table', ['leaderboard' => $monthlyLeaderboard, 'period' => 'monthly'])
-                </div>
-                <div class="tab-pane fade" id="alltime" role="tabpanel">
-                    @include('leaderboard.partials.table', ['leaderboard' => $allTimeLeaderboard, 'period' => 'all_time'])
-                </div>
-            </div>
+            @include('leaderboard.partials.table', ['leaderboard' => $topLeaderboard, 'period' => 'all_time'])
         </div>
     </div>
 
@@ -99,12 +64,12 @@
     <div class="info-card">
         <h5><i class="bi bi-info-circle-fill"></i> How Leaderboard Works</h5>
         <ul>
-            <li><strong>Lower is better!</strong> The goal is to have the lowest carbon footprint</li>
-            <li><strong>Daily:</strong> Your CO₂ emissions for today</li>
-            <li><strong>Weekly:</strong> Total CO₂ for the last 7 days</li>
-            <li><strong>Monthly:</strong> Total CO₂ for the current month</li>
-            <li><strong>All-Time:</strong> Your total CO₂ since joining</li>
-            <li>Log activities daily to improve your ranking!</li>
+            <li><strong>Higher is better!</strong> Earn points by saving CO₂, maintaining streaks, and unlocking achievements</li>
+            <li><strong>Total Points:</strong> Calculated from achievements (10 pts each) + streak days (5 pts each)</li>
+            <li><strong>CO₂ Saved:</strong> How much CO₂ you've saved compared to the average person (50 kg/day)</li>
+            <li><strong>Streak:</strong> Consecutive days you've logged activities</li>
+            <li><strong>Achievements:</strong> Badges you've unlocked by completing eco-friendly challenges</li>
+            <li>Log activities daily, maintain your streak, and unlock achievements to climb the ranks!</li>
         </ul>
     </div>
 </div>

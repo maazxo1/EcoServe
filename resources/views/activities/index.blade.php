@@ -73,31 +73,31 @@
                             <tr>
                                 <td>
                                     <div class="date-cell">
-                                        <strong>{{ $activity->activity_date->format('M d, Y') }}</strong>
-                                        <small>{{ $activity->activity_date->diffForHumans() }}</small>
+                                        <strong>{{ $activity->date->format('M d, Y') }}</strong>
+                                        <small>{{ $activity->date->diffForHumans() }}</small>
                                     </div>
                                 </td>
                                 <td>
                                     <div class="activity-cell">
-                                        <i class="bi bi-{{ $activity->travel_mode == 'car' ? 'car-front-fill' : ($activity->travel_mode == 'bike' ? 'bicycle' : 'bus-front-fill') }}"></i>
+                                        <i class="bi bi-{{ $activity->transport_mode == 'car' ? 'car-front-fill' : ($activity->transport_mode == 'bike' ? 'bicycle' : 'bus-front-fill') }}"></i>
                                         <div>
-                                            <span>{{ ucfirst(str_replace('_', ' ', $activity->travel_mode)) }}</span>
-                                            <small>{{ $activity->travel_distance }} km</small>
+                                            <span>{{ ucfirst(str_replace('_', ' ', $activity->transport_mode)) }}</span>
+                                            <small>{{ $activity->distance_km ?? 0 }} km</small>
                                         </div>
                                     </div>
                                 </td>
                                 <td>
                                     <div class="activity-cell">
                                         <i class="bi bi-lightning-charge-fill text-warning"></i>
-                                        <span>{{ $activity->electricity_usage }} kWh</span>
+                                        <span>{{ $activity->electricity_kwh ?? 0 }} kWh</span>
                                     </div>
                                 </td>
                                 <td>
                                     <div class="activity-cell">
                                         <i class="bi bi-egg-fried"></i>
                                         <div>
-                                            <span>{{ ucfirst($activity->diet_type) }}</span>
-                                            <small>{{ $activity->meals_count }} meals</small>
+                                            <span>{{ $activity->meals_type ? ucfirst(str_replace('_', ' ', $activity->meals_type)) : 'N/A' }}</span>
+                                            <small>{{ $activity->meals_count ?? 0 }} meals</small>
                                         </div>
                                     </div>
                                 </td>
@@ -105,9 +105,9 @@
                                     <div class="activity-cell">
                                         <i class="bi bi-trash-fill"></i>
                                         <div>
-                                            <span>{{ $activity->waste_generated }} kg</span>
-                                            @if($activity->recycling_done)
-                                                <small class="recycled"><i class="bi bi-recycle"></i> Recycled</small>
+                                            <span>{{ $activity->waste_kg ?? 0 }} kg</span>
+                                            @if($activity->recycled_kg > 0)
+                                                <small class="recycled"><i class="bi bi-recycle"></i> {{ $activity->recycled_kg }} kg recycled</small>
                                             @endif
                                         </div>
                                     </div>
@@ -115,12 +115,12 @@
                                 <td>
                                     <div class="activity-cell">
                                         <i class="bi bi-droplet-fill text-info"></i>
-                                        <span>{{ $activity->water_usage }} L</span>
+                                        <span>{{ $activity->water_liters ?? 0 }} L</span>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="carbon-badge {{ $activity->carbon_footprint > 30 ? 'high' : ($activity->carbon_footprint > 15 ? 'medium' : 'low') }}">
-                                        {{ number_format($activity->carbon_footprint, 2) }} kg
+                                    <span class="carbon-badge {{ $activity->total_co2 > 30 ? 'high' : ($activity->total_co2 > 15 ? 'medium' : 'low') }}">
+                                        {{ number_format($activity->total_co2, 2) }} kg
                                     </span>
                                 </td>
                                 <td>

@@ -29,124 +29,79 @@ class LeaderboardService
     public function updateUserLeaderboard($userId)
     {
         $leaderboard = Leaderboard::firstOrCreate(['user_id' => $userId]);
-        
-        // Get previous rank before update
-        $previousRank = $leaderboard->current_rank ?? 0;
-        
-        // Calculate scores
-        $dailyScore = $this->calculateDailyScore($userId);
-        $weeklyScore = $this->calculateWeeklyScore($userId);
-        $monthlyScore = $this->calculateMonthlyScore($userId);
-        $allTimeScore = $this->calculateAllTimeScore($userId);
-        
-        // Update scores
+
+        // Calculate total CO2 (lower is better)
+        $totalCO2 = DailyActivity::where('user_id', $userId)->sum('total_co2');
+
+        // Calculate average CO2 saved (compared to baseline of 50kg/day)
+        $activityCount = DailyActivity::where('user_id', $userId)->count();
+        $co2Saved = $activityCount > 0 ? max(0, (50 * $activityCount) - $totalCO2) : 0;
+
+        // Get user stats
+        $userStat = \App\Models\UserStat::where('user_id', $userId)->first();
+        $streakDays = $userStat->current_streak ?? 0;
+        $achievementsCount = \App\Models\User::find($userId)->achievements()->count();
+
+        // Calculate total points (achievements + streak bonus)
+        $totalPoints = ($achievementsCount * 10) + ($streakDays * 5);
+
+        // Update leaderboard
         $leaderboard->update([
-            'daily_score' => $dailyScore,
-            'weekly_score' => $weeklyScore,
-            'monthly_score' => $monthlyScore,
-            'all_time_score' => $allTimeScore,
-            'previous_rank' => $previousRank,
-            'updated_at' => now()
+            'total_co2_saved' => $co2Saved,
+            'total_points' => $totalPoints,
+            'streak_days' => $streakDays,
+            'achievements_count' => $achievementsCount,
+            'last_updated' => now()
         ]);
-        
+
         // Recalculate ranks for all users
         $this->updateRanks();
-        
+
         return $leaderboard->fresh();
     }
     
     /**
-     * Calculate daily carbon footprint (today only)
-     */
-    private function calculateDailyScore($userId)
-    {
-        return DailyActivity::where('user_id', $userId)
-            ->whereDate('activity_date', Carbon::today())
-            ->sum('carbon_footprint');
-    }
-    
-    /**
-     * Calculate weekly carbon footprint (last 7 days)
-     */
-    private function calculateWeeklyScore($userId)
-    {
-        return DailyActivity::where('user_id', $userId)
-            ->whereBetween('activity_date', [
-                Carbon::now()->subDays(7),
-                Carbon::now()
-            ])
-            ->sum('carbon_footprint');
-    }
-    
-    /**
-     * Calculate monthly carbon footprint (current month)
-     */
-    private function calculateMonthlyScore($userId)
-    {
-        return DailyActivity::where('user_id', $userId)
-            ->whereMonth('activity_date', Carbon::now()->month)
-            ->whereYear('activity_date', Carbon::now()->year)
-            ->sum('carbon_footprint');
-    }
-    
-    /**
-     * Calculate all-time carbon footprint
-     */
-    private function calculateAllTimeScore($userId)
-    {
-        return DailyActivity::where('user_id', $userId)
-            ->sum('carbon_footprint');
-    }
-    
-    /**
-     * Update ranks for all users based on scores (LOWER = BETTER)
+     * Update ranks for all users based on total points (HIGHER = BETTER)
      * This runs automatically after every score update
      */
     private function updateRanks()
     {
-        // Update daily ranks (ascending - lower CO2 is better)
-        $dailyLeaderboard = Leaderboard::orderBy('daily_score', 'asc')->get();
+        // Order by total points descending, then by CO2 saved descending
+        $leaderboard = Leaderboard::orderBy('total_points', 'desc')
+            ->orderBy('total_co2_saved', 'desc')
+            ->get();
+
         $rank = 1;
-        foreach ($dailyLeaderboard as $entry) {
+        foreach ($leaderboard as $entry) {
             $entry->update([
-                'current_rank' => $rank
+                'rank' => $rank
             ]);
             $rank++;
         }
-        
-        // Note: We're using current_rank for all periods
-        // If you want separate ranks per period, add weekly_rank, monthly_rank columns
     }
     
     /**
-     * Get top users for a specific period
+     * Get top users from leaderboard
      */
-    public function getTopUsers($period = 'daily', $limit = 10)
+    public function getTopUsers($limit = 10)
     {
-        $scoreColumn = $period . '_score';
-        
         return Leaderboard::with('user')
-            ->orderBy($scoreColumn, 'asc')
+            ->orderBy('rank', 'asc')
             ->limit($limit)
             ->get();
     }
-    
+
     /**
-     * Get user's rank for a specific period
+     * Get user's current rank
      */
-    public function getUserRank($userId, $period = 'daily')
+    public function getUserRank($userId)
     {
-        $scoreColumn = $period . '_score';
-        
         $leaderboard = Leaderboard::where('user_id', $userId)->first();
-        
+
         if (!$leaderboard) {
             return null;
         }
-        
-        // Count how many users have lower scores (better rank)
-        $rank = Leaderboard::where($scoreColumn, '<', $leaderboard->$scoreColumn)->count() + 1;
-        
-        return $rank;
+
+        return $leaderboard->rank;
     }
 }

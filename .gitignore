@@ -1,0 +1,62 @@
+# Laravel
+/vendor/
+/node_modules/
+/public/hot
+/public/storage
+/storage/*.key
+/storage/app/public/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/testing/*
+/storage/framework/views/*
+/storage/logs/*
+/bootstrap/cache/*.php
+
+# Environment
+.env
+.env.backup
+.env.production
+.env.local
+.env.*.local
+
+# IDE & Editor
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+.fleet/
+.zed/
+nbproject/
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+/public/build/
+/public/css/app.css
+/public/js/app.js
+/public/mix-manifest.json
+/public/hot
+
+# PHP
+*.cache
+*.log
+
+# Testing
+/coverage/
+/.phpunit.result.cache
+/.phpunit.cache/
+
+# Composer
+composer.phar
+
+# NPM
+npm-debug.log
+yarn-error.log
+yarn.lock
+package-lock.json
+
+# Misc
+*.zip
+*.tar.gz
+.phpactor.json
+auth.json

@@ -22,44 +22,32 @@ class LeaderboardController extends Controller
      */
     public function index()
     {
-        // Get Daily Leaderboard (Top 50, ordered by lowest CO2)
-        $dailyLeaderboard = $this->getLeaderboardData('daily_score');
-        
-        // Get Weekly Leaderboard (Top 50)
-        $weeklyLeaderboard = $this->getLeaderboardData('weekly_score');
-        
-        // Get Monthly Leaderboard (Top 50)
-        $monthlyLeaderboard = $this->getLeaderboardData('monthly_score');
-        
-        // Get All-Time Leaderboard (Top 50)
-        $allTimeLeaderboard = $this->getLeaderboardData('all_time_score');
-        
+        // Get Top 50 users from leaderboard (ordered by rank)
+        $topLeaderboard = $this->getLeaderboardData();
+
         // Get Current User's Leaderboard Entry
         $userLeaderboard = Leaderboard::where('user_id', auth()->id())->first();
-        
+
         // If user doesn't have leaderboard entry, create one
         if (!$userLeaderboard) {
             $this->leaderboardService->updateUserLeaderboard(auth()->id());
             $userLeaderboard = Leaderboard::where('user_id', auth()->id())->first();
         }
-        
+
         return view('leaderboard.index', compact(
-            'dailyLeaderboard',
-            'weeklyLeaderboard',
-            'monthlyLeaderboard',
-            'allTimeLeaderboard',
+            'topLeaderboard',
             'userLeaderboard'
         ));
     }
-    
+
     /**
      * Get leaderboard data with proper relationships and stats
      */
-    private function getLeaderboardData($scoreColumn)
+    private function getLeaderboardData()
     {
-        // Get leaderboard entries ordered by score (ascending - lower is better)
+        // Get leaderboard entries ordered by rank (ascending - lower rank is better)
         $leaderboard = Leaderboard::with('user')
-            ->orderBy($scoreColumn, 'asc')
+            ->orderBy('rank', 'asc')
             ->limit(50)
             ->get();
         

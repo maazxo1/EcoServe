@@ -72,87 +72,89 @@ class AchievementService
             
             // TREES SAVED
             case 'trees_saved':
-                $treesSaved = $userStat->total_footprint / 21; // 21kg CO2 = 1 tree
+                $leaderboard = Leaderboard::where('user_id', $user->id)->first();
+                $co2Saved = $leaderboard ? $leaderboard->total_co2_saved : 0;
+                $treesSaved = $co2Saved / 21; // 21kg CO2 = 1 tree
                 return $treesSaved >= $value;
             
             // LEADERBOARD RANK
             case 'leaderboard_rank':
                 $leaderboard = Leaderboard::where('user_id', $user->id)->first();
-                return $leaderboard && $leaderboard->current_rank <= $value;
-            
+                return $leaderboard && $leaderboard->rank <= $value;
+
             // REACH RANK 1
             case 'reach_rank_1':
                 $leaderboard = Leaderboard::where('user_id', $user->id)->first();
-                return $leaderboard && $leaderboard->current_rank == 1;
-            
+                return $leaderboard && $leaderboard->rank == 1;
+
             // ECO-FRIENDLY TRANSPORT (bike/walk)
             case 'eco_transport_count':
                 $ecoCount = DailyActivity::where('user_id', $user->id)
-                    ->whereIn('travel_mode', ['walk', 'bike'])
+                    ->whereIn('transport_mode', ['walk', 'bike'])
                     ->count();
                 return $ecoCount >= $value;
-            
+
             // VEGAN/VEGETARIAN MEALS
             case 'vegan_meals':
                 $veganCount = DailyActivity::where('user_id', $user->id)
-                    ->where('diet_type', 'vegan')
+                    ->where('meals_type', 'vegan')
                     ->sum('meals_count');
                 return $veganCount >= $value;
-            
+
             case 'vegetarian_meals':
                 $vegCount = DailyActivity::where('user_id', $user->id)
-                    ->whereIn('diet_type', ['vegan', 'vegetarian'])
+                    ->whereIn('meals_type', ['vegan', 'vegetarian'])
                     ->sum('meals_count');
                 return $vegCount >= $value;
-            
+
             // RECYCLING COUNT
             case 'recycling_count':
                 $recycleCount = DailyActivity::where('user_id', $user->id)
-                    ->where('recycling_done', true)
+                    ->where('recycled_kg', '>', 0)
                     ->count();
                 return $recycleCount >= $value;
-            
+
             // LOW ELECTRICITY DAY
             case 'low_electricity_days':
                 $lowElecDays = DailyActivity::where('user_id', $user->id)
-                    ->where('electricity_usage', '<=', $value)
+                    ->where('electricity_kwh', '<=', $value)
                     ->count();
                 return $lowElecDays >= 1;
-            
+
             // LOW WATER DAY
             case 'low_water_days':
                 $lowWaterDays = DailyActivity::where('user_id', $user->id)
-                    ->where('water_usage', '<=', $value)
+                    ->where('water_liters', '<=', $value)
                     ->count();
                 return $lowWaterDays >= 1;
-            
+
             // PERFECT ECO DAY
             case 'perfect_eco_day':
                 $perfectDays = DailyActivity::where('user_id', $user->id)
-                    ->whereIn('travel_mode', ['walk', 'bike'])
-                    ->where('diet_type', 'vegan')
-                    ->where('recycling_done', true)
-                    ->where('carbon_footprint', '<', 5)
+                    ->whereIn('transport_mode', ['walk', 'bike'])
+                    ->where('meals_type', 'vegan')
+                    ->where('recycled_kg', '>', 0)
+                    ->where('total_co2', '<', 5)
                     ->count();
                 return $perfectDays >= $value;
-            
+
             // FIRST ACTIVITY
             case 'first_activity':
                 return $userStat->days_tracked >= 1;
-            
+
             // WEEKEND WARRIOR
             case 'weekend_activities':
                 $weekendCount = DailyActivity::where('user_id', $user->id)
-                    ->whereRaw('DAYOFWEEK(activity_date) IN (1, 7)') // Sunday = 1, Saturday = 7
+                    ->whereRaw('DAYOFWEEK(date) IN (1, 7)') // Sunday = 1, Saturday = 7
                     ->count();
                 return $weekendCount >= $value;
-            
+
             // MONTH COMPLETION
             case 'full_month':
                 $monthActivities = DailyActivity::where('user_id', $user->id)
-                    ->whereYear('activity_date', Carbon::now()->year)
-                    ->whereMonth('activity_date', Carbon::now()->month)
-                    ->distinct('activity_date')
+                    ->whereYear('date', Carbon::now()->year)
+                    ->whereMonth('date', Carbon::now()->month)
+                    ->distinct('date')
                     ->count();
                 return $monthActivities >= $value;
             
@@ -185,30 +187,32 @@ class AchievementService
                 break;
             
             case 'trees_saved':
-                $current = floor($userStat->total_footprint / 21);
+                $leaderboard = Leaderboard::where('user_id', $user->id)->first();
+                $co2Saved = $leaderboard ? $leaderboard->total_co2_saved : 0;
+                $current = floor($co2Saved / 21);
                 break;
             
             case 'eco_transport_count':
                 $current = DailyActivity::where('user_id', $user->id)
-                    ->whereIn('travel_mode', ['walk', 'bike'])
+                    ->whereIn('transport_mode', ['walk', 'bike'])
                     ->count();
                 break;
-            
+
             case 'vegan_meals':
                 $current = DailyActivity::where('user_id', $user->id)
-                    ->where('diet_type', 'vegan')
+                    ->where('meals_type', 'vegan')
                     ->sum('meals_count');
                 break;
-            
+
             case 'recycling_count':
                 $current = DailyActivity::where('user_id', $user->id)
-                    ->where('recycling_done', true)
+                    ->where('recycled_kg', '>', 0)
                     ->count();
                 break;
-            
+
             case 'leaderboard_rank':
                 $leaderboard = Leaderboard::where('user_id', $user->id)->first();
-                $current = $leaderboard ? $leaderboard->current_rank : 999;
+                $current = $leaderboard ? $leaderboard->rank : 999;
                 $required = $achievement->criteria_value;
                 break;
             

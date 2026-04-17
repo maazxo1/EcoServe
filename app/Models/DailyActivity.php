@@ -13,27 +13,28 @@ class DailyActivity extends Model
 
     protected $fillable = [
         'user_id',
-        'activity_date',
-        'travel_mode',
-        'travel_distance',
-        'electricity_usage',
-        'diet_type',
+        'date',
+        'transport_mode',
+        'distance_km',
+        'electricity_kwh',
+        'water_liters',
+        'waste_kg',
+        'recycled_kg',
+        'meals_type',
         'meals_count',
-        'waste_generated',
-        'water_usage',
-        'recycling_done',
-        'carbon_footprint',
+        'total_co2',
+        'notes',
     ];
 
     protected $casts = [
-        'activity_date' => 'date',
-        'travel_distance' => 'decimal:2',
-        'electricity_usage' => 'decimal:2',
+        'date' => 'date',
+        'distance_km' => 'decimal:2',
+        'electricity_kwh' => 'decimal:2',
+        'water_liters' => 'decimal:2',
+        'waste_kg' => 'decimal:2',
+        'recycled_kg' => 'decimal:2',
         'meals_count' => 'integer',
-        'waste_generated' => 'decimal:2',
-        'water_usage' => 'decimal:2',
-        'recycling_done' => 'boolean',
-        'carbon_footprint' => 'decimal:2',
+        'total_co2' => 'decimal:2',
     ];
 
     public function user()
@@ -43,12 +44,12 @@ class DailyActivity extends Model
 
     public function scopeToday($query)
     {
-        return $query->whereDate('activity_date', today());
+        return $query->whereDate('date', today());
     }
 
     public function scopeThisWeek($query)
     {
-        return $query->whereBetween('activity_date', [
+        return $query->whereBetween('date', [
             now()->startOfWeek(),
             now()->endOfWeek()
         ]);
@@ -56,33 +57,33 @@ class DailyActivity extends Model
 
     public function scopeThisMonth($query)
     {
-        return $query->whereYear('activity_date', now()->year)
-                     ->whereMonth('activity_date', now()->month);
+        return $query->whereYear('date', now()->year)
+                     ->whereMonth('date', now()->month);
     }
 
     public function scopeBetweenDates($query, $startDate, $endDate)
     {
-        return $query->whereBetween('activity_date', [$startDate, $endDate]);
+        return $query->whereBetween('date', [$startDate, $endDate]);
     }
 
-    public function scopeByTravelMode($query, $mode)
+    public function scopeByTransportMode($query, $mode)
     {
-        return $query->where('travel_mode', $mode);
+        return $query->where('transport_mode', $mode);
     }
 
-    public function scopeByDietType($query, $type)
+    public function scopeByMealsType($query, $type)
     {
-        return $query->where('diet_type', $type);
+        return $query->where('meals_type', $type);
     }
 
     public function getFormattedDateAttribute()
     {
-        return $this->activity_date->format('M d, Y');
+        return $this->date->format('M d, Y');
     }
 
-    public function getTravelModeIconAttribute()
+    public function getTransportModeIconAttribute()
     {
-        return match($this->travel_mode) {
+        return match($this->transport_mode) {
             'car' => 'car-front-fill',
             'bike' => 'bicycle',
             'walk' => 'person-walking',
@@ -92,9 +93,9 @@ class DailyActivity extends Model
         };
     }
 
-    public function getDietTypeIconAttribute()
+    public function getMealsTypeIconAttribute()
     {
-        return match($this->diet_type) {
+        return match($this->meals_type) {
             'vegan' => 'tree-fill',
             'vegetarian' => 'egg-fried',
             'pescatarian' => 'water',
@@ -105,9 +106,9 @@ class DailyActivity extends Model
 
     public function getCarbonColorAttribute()
     {
-        if ($this->carbon_footprint < 5) {
+        if ($this->total_co2 < 5) {
             return 'success';
-        } elseif ($this->carbon_footprint < 15) {
+        } elseif ($this->total_co2 < 15) {
             return 'warning';
         } else {
             return 'danger';

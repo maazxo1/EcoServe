@@ -51,7 +51,7 @@
                         <i class="bi bi-lightning-charge-fill"></i>
                     </div>
                     <div class="stat-info">
-                        <span class="stat-value">{{ round(($stats['earned'] / $stats['total']) * 100) }}%</span>
+                        <span class="stat-value">{{ $stats['total'] > 0 ? round(($stats['earned'] / $stats['total']) * 100) : 0 }}%</span>
                         <span class="stat-label">Progress</span>
                     </div>
                 </div>

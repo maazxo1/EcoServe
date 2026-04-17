@@ -10,55 +10,43 @@ class Leaderboard extends Model
     use HasFactory;
 
     protected $table = 'leaderboard';
-    
-    // Disable automatic timestamps
-    public $timestamps = false;
 
     protected $fillable = [
         'user_id',
-        'daily_score',
-        'weekly_score',
-        'monthly_score',
-        'all_time_score',
-        'current_rank',
-        'previous_rank',
+        'rank',
+        'total_co2_saved',
+        'total_points',
+        'streak_days',
+        'achievements_count',
+        'last_updated',
     ];
 
     protected $casts = [
-        'daily_score' => 'decimal:2',
-        'weekly_score' => 'decimal:2',
-        'monthly_score' => 'decimal:2',
-        'all_time_score' => 'decimal:2',
-        'current_rank' => 'integer',
-        'previous_rank' => 'integer',
+        'rank' => 'integer',
+        'total_co2_saved' => 'decimal:2',
+        'total_points' => 'integer',
+        'streak_days' => 'integer',
+        'achievements_count' => 'integer',
+        'last_updated' => 'datetime',
     ];
-
-    protected static function boot()
-    {
-        parent::boot();
-        
-        static::saving(function ($model) {
-            $model->updated_at = now();
-        });
-    }
 
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    public function scopeOrderByDaily($query)
+    public function scopeOrderByRank($query)
     {
-        return $query->orderBy('daily_score', 'desc');
+        return $query->orderBy('rank', 'asc');
     }
 
-    public function scopeOrderByWeekly($query)
+    public function scopeOrderByPoints($query)
     {
-        return $query->orderBy('weekly_score', 'desc');
+        return $query->orderBy('total_points', 'desc');
     }
 
-    public function scopeOrderByMonthly($query)
+    public function scopeOrderByCO2Saved($query)
     {
-        return $query->orderBy('monthly_score', 'desc');
+        return $query->orderBy('total_co2_saved', 'desc');
     }
 }

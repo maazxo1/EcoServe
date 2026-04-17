@@ -19,26 +19,24 @@ class SuggestionController extends Controller
 
         // Get pending suggestions
         $pendingSuggestions = AiSuggestion::where('user_id', $user->id)
-            ->where('is_completed', 0)
+            ->where('is_applied', 0)
             ->orderByRaw("FIELD(priority, 'high', 'medium', 'low')")
             ->orderBy('created_at', 'desc')
             ->get();
 
-        // Get completed suggestions
+        // Get applied suggestions
         $completedSuggestions = AiSuggestion::where('user_id', $user->id)
-            ->where('is_completed', 1)
-            ->orderBy('completed_at', 'desc')
+            ->where('is_applied', 1)
+            ->orderBy('updated_at', 'desc')
             ->take(10)
             ->get();
 
         // Calculate stats
         $totalSuggestions = AiSuggestion::where('user_id', $user->id)->count();
         $completedCount = AiSuggestion::where('user_id', $user->id)
-            ->where('is_completed', 1)
+            ->where('is_applied', 1)
             ->count();
-        $potentialReduction = AiSuggestion::where('user_id', $user->id)
-            ->where('is_completed', 0)
-            ->sum('estimated_reduction');
+        $potentialReduction = 0; // Removed estimated_reduction column
 
         // Auto-generate suggestions if user has none
         if ($totalSuggestions == 0) {
@@ -64,8 +62,7 @@ class SuggestionController extends Controller
             ->where('user_id', $request->user()->id)
             ->firstOrFail();
 
-        $suggestion->is_completed = 1;
-        $suggestion->completed_at = now();
+        $suggestion->is_applied = 1;
         $suggestion->save();
 
         return redirect()->back()
@@ -163,9 +160,8 @@ class SuggestionController extends Controller
                 'user_id' => $userId,
                 'category' => $suggestion['category'],
                 'suggestion_text' => $suggestion['suggestion_text'],
-                'estimated_reduction' => $suggestion['estimated_reduction'],
                 'priority' => $suggestion['priority'],
-                'is_completed' => 0,
+                'is_applied' => 0,
             ]);
         }
     }
@@ -176,7 +172,7 @@ class SuggestionController extends Controller
     private function generateSuggestionsFromActivities($userId)
     {
         $activities = DailyActivity::where('user_id', $userId)
-            ->orderBy('activity_date', 'desc')
+            ->orderBy('date', 'desc')
             ->take(7)
             ->get();
 
@@ -187,84 +183,79 @@ class SuggestionController extends Controller
         $newSuggestions = 0;
 
         // Analyze travel patterns
-        $avgTravelDistance = $activities->avg('travel_distance');
-        $carUsage = $activities->where('travel_mode', 'car')->count();
-        
+        $avgTravelDistance = $activities->avg('distance_km');
+        $carUsage = $activities->where('transport_mode', 'car')->count();
+
         if ($carUsage > 3 && $avgTravelDistance < 5) {
             if (!$this->suggestionExists($userId, 'Consider biking or walking for short trips')) {
                 AiSuggestion::create([
                     'user_id' => $userId,
                     'category' => 'travel',
                     'suggestion_text' => 'You drive often for short trips. Consider biking or walking for trips under 5km.',
-                    'estimated_reduction' => 7.50,
                     'priority' => 'high',
-                    'is_completed' => 0,
+                    'is_applied' => 0,
                 ]);
                 $newSuggestions++;
             }
         }
 
         // Analyze electricity usage
-        $avgElectricity = $activities->avg('electricity_usage');
+        $avgElectricity = $activities->avg('electricity_kwh');
         if ($avgElectricity > 25) {
             if (!$this->suggestionExists($userId, 'Your electricity usage is high')) {
                 AiSuggestion::create([
                     'user_id' => $userId,
                     'category' => 'electricity',
                     'suggestion_text' => 'Your electricity usage is high. Consider using energy-efficient appliances.',
-                    'estimated_reduction' => 5.00,
                     'priority' => 'high',
-                    'is_completed' => 0,
+                    'is_applied' => 0,
                 ]);
                 $newSuggestions++;
             }
         }
 
         // Analyze diet
-        $meatBasedDays = $activities->where('diet_type', 'meat_based')->count();
+        $meatBasedDays = $activities->where('meals_type', 'meat_based')->count();
         if ($meatBasedDays > 5) {
             if (!$this->suggestionExists($userId, 'reduce meat consumption')) {
                 AiSuggestion::create([
                     'user_id' => $userId,
                     'category' => 'diet',
                     'suggestion_text' => 'Try reducing meat consumption to 3-4 days per week for lower emissions.',
-                    'estimated_reduction' => 8.50,
                     'priority' => 'high',
-                    'is_completed' => 0,
+                    'is_applied' => 0,
                 ]);
                 $newSuggestions++;
             }
         }
 
         // Analyze waste
-        $avgWaste = $activities->avg('waste_generated');
-        $recyclingDays = $activities->where('recycling_done', 1)->count();
-        
+        $avgWaste = $activities->avg('waste_kg');
+        $recyclingDays = $activities->where('recycled_kg', '>', 0)->count();
+
         if ($recyclingDays < 3) {
             if (!$this->suggestionExists($userId, 'Start recycling')) {
                 AiSuggestion::create([
                     'user_id' => $userId,
                     'category' => 'waste',
                     'suggestion_text' => 'Start recycling regularly - you only recycled ' . $recyclingDays . ' out of 7 days.',
-                    'estimated_reduction' => 4.20,
                     'priority' => 'medium',
-                    'is_completed' => 0,
+                    'is_applied' => 0,
                 ]);
                 $newSuggestions++;
             }
         }
 
         // Analyze water usage
-        $avgWater = $activities->avg('water_usage');
+        $avgWater = $activities->avg('water_liters');
         if ($avgWater > 100) {
             if (!$this->suggestionExists($userId, 'water usage is above average')) {
                 AiSuggestion::create([
                     'user_id' => $userId,
                     'category' => 'water',
                     'suggestion_text' => 'Your water usage is above average. Try shorter showers and fix any leaks.',
-                    'estimated_reduction' => 2.80,
                     'priority' => 'medium',
-                    'is_completed' => 0,
+                    'is_applied' => 0,
                 ]);
                 $newSuggestions++;
             }
@@ -280,7 +271,7 @@ class SuggestionController extends Controller
     {
         return AiSuggestion::where('user_id', $userId)
             ->where('suggestion_text', 'LIKE', "%{$keyword}%")
-            ->where('is_completed', 0)
+            ->where('is_applied', 0)
             ->exists();
     }
 }

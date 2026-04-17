@@ -28,7 +28,7 @@
                     <i class="bi bi-calendar3"></i>
                     Activity Date
                 </label>
-                <input type="date" class="form-input" name="activity_date" value="{{ $activity->activity_date->format('Y-m-d') }}" max="{{ date('Y-m-d') }}" required>
+                <input type="date" class="form-input" name="date" value="{{ $activity->date->format('Y-m-d') }}" max="{{ date('Y-m-d') }}" required>
             </div>
 
             <div class="category-section travel">
@@ -40,17 +40,17 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label class="form-label">Mode</label>
-                            <select class="form-input" id="travel_mode" name="travel_mode" required>
-                                <option value="walk" {{ $activity->travel_mode == 'walk' ? 'selected' : '' }}>🚶 Walk</option>
-                                <option value="bike" {{ $activity->travel_mode == 'bike' ? 'selected' : '' }}>🚲 Bike</option>
-                                <option value="public_transport" {{ $activity->travel_mode == 'public_transport' ? 'selected' : '' }}>🚌 Public</option>
-                                <option value="motorcycle" {{ $activity->travel_mode == 'motorcycle' ? 'selected' : '' }}>🏍️ Motorcycle</option>
-                                <option value="car" {{ $activity->travel_mode == 'car' ? 'selected' : '' }}>🚗 Car</option>
+                            <select class="form-input" id="transport_mode" name="transport_mode" required>
+                                <option value="walk" {{ $activity->transport_mode == 'walk' ? 'selected' : '' }}>🚶 Walk</option>
+                                <option value="bike" {{ $activity->transport_mode == 'bike' ? 'selected' : '' }}>🚲 Bike</option>
+                                <option value="public_transport" {{ $activity->transport_mode == 'public_transport' ? 'selected' : '' }}>🚌 Public</option>
+                                <option value="motorcycle" {{ $activity->transport_mode == 'motorcycle' ? 'selected' : '' }}>🏍️ Motorcycle</option>
+                                <option value="car" {{ $activity->transport_mode == 'car' ? 'selected' : '' }}>🚗 Car</option>
                             </select>
                         </div>
                         <div class="form-group">
                             <label class="form-label">Distance (km)</label>
-                            <input type="number" class="form-input" id="travel_distance" name="travel_distance" value="{{ $activity->travel_distance }}" min="0" max="1000" step="0.1" required>
+                            <input type="number" class="form-input" id="distance_km" name="distance_km" value="{{ $activity->distance_km }}" min="0" max="1000" step="0.1" required>
                         </div>
                     </div>
                 </div>
@@ -64,7 +64,7 @@
                 <div class="category-body">
                     <div class="form-group">
                         <label class="form-label">Usage (kWh)</label>
-                        <input type="number" class="form-input" id="electricity_usage" name="electricity_usage" value="{{ $activity->electricity_usage }}" min="0" max="500" step="0.1" required>
+                        <input type="number" class="form-input" id="electricity_kwh" name="electricity_kwh" value="{{ $activity->electricity_kwh }}" min="0" max="500" step="0.1" required>
                     </div>
                 </div>
             </div>
@@ -78,11 +78,11 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label class="form-label">Type</label>
-                            <select class="form-input" id="diet_type" name="diet_type" required>
-                                <option value="vegan" {{ $activity->diet_type == 'vegan' ? 'selected' : '' }}>🌱 Vegan</option>
-                                <option value="vegetarian" {{ $activity->diet_type == 'vegetarian' ? 'selected' : '' }}>🥗 Vegetarian</option>
-                                <option value="pescatarian" {{ $activity->diet_type == 'pescatarian' ? 'selected' : '' }}>🐟 Pescatarian</option>
-                                <option value="meat_based" {{ $activity->diet_type == 'meat_based' ? 'selected' : '' }}>🍖 Meat</option>
+                            <select class="form-input" id="meals_type" name="meals_type" required>
+                                <option value="vegan" {{ $activity->meals_type == 'vegan' ? 'selected' : '' }}>🌱 Vegan</option>
+                                <option value="vegetarian" {{ $activity->meals_type == 'vegetarian' ? 'selected' : '' }}>🥗 Vegetarian</option>
+                                <option value="pescatarian" {{ $activity->meals_type == 'pescatarian' ? 'selected' : '' }}>🐟 Pescatarian</option>
+                                <option value="meat_based" {{ $activity->meals_type == 'meat_based' ? 'selected' : '' }}>🍖 Meat</option>
                             </select>
                         </div>
                         <div class="form-group">
@@ -102,15 +102,11 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label class="form-label">Waste (kg)</label>
-                            <input type="number" class="form-input" id="waste_generated" name="waste_generated" value="{{ $activity->waste_generated }}" min="0" max="100" step="0.1" required>
+                            <input type="number" class="form-input" id="waste_kg" name="waste_kg" value="{{ $activity->waste_kg }}" min="0" max="100" step="0.1" required>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Recycling</label>
-                            <label class="switch-label">
-                                <input type="checkbox" class="switch-input" id="recycling_done" name="recycling_done" value="1" {{ $activity->recycling_done == 1 ? 'checked' : '' }}>
-                                <span class="switch-slider"></span>
-                                <span class="switch-text">Recycled?</span>
-                            </label>
+                            <label class="form-label">Recycled (kg)</label>
+                            <input type="number" class="form-input" id="recycled_kg" name="recycled_kg" value="{{ $activity->recycled_kg }}" min="0" max="100" step="0.1">
                         </div>
                     </div>
                 </div>
@@ -124,7 +120,7 @@
                 <div class="category-body">
                     <div class="form-group">
                         <label class="form-label">Usage (liters)</label>
-                        <input type="number" class="form-input" id="water_usage" name="water_usage" value="{{ $activity->water_usage }}" min="0" max="1000" step="1" required>
+                        <input type="number" class="form-input" id="water_liters" name="water_liters" value="{{ $activity->water_liters }}" min="0" max="1000" step="1" required>
                     </div>
                 </div>
             </div>
@@ -134,7 +130,7 @@
                     <i class="bi bi-calculator"></i>
                     <div>
                         <span class="carbon-label">CARBON FOOTPRINT</span>
-                        <h3 id="carbonPreview" class="carbon-value">{{ number_format($activity->carbon_footprint, 2) }} kg CO₂</h3>
+                        <h3 id="carbonPreview" class="carbon-value">{{ number_format($activity->total_co2, 2) }} kg CO₂</h3>
                         <span class="carbon-hint">Updates in real-time</span>
                     </div>
                 </div>
@@ -172,23 +168,23 @@
 <script>
 document.getElementById('activityForm').addEventListener('input', function() {
     let co2 = 0;
-    const travelMode = document.getElementById('travel_mode').value;
-    const travelDistance = parseFloat(document.getElementById('travel_distance').value) || 0;
+    const transportMode = document.getElementById('transport_mode').value;
+    const distanceKm = parseFloat(document.getElementById('distance_km').value) || 0;
     const travelEmissions = {'car': 0.21, 'motorcycle': 0.15, 'public_transport': 0.05, 'bike': 0, 'walk': 0};
-    co2 += travelDistance * (travelEmissions[travelMode] || 0);
-    const electricity = parseFloat(document.getElementById('electricity_usage').value) || 0;
-    co2 += electricity * 0.5;
-    const dietType = document.getElementById('diet_type').value;
+    co2 += distanceKm * (travelEmissions[transportMode] || 0);
+    const electricityKwh = parseFloat(document.getElementById('electricity_kwh').value) || 0;
+    co2 += electricityKwh * 0.5;
+    const mealsType = document.getElementById('meals_type').value;
     const mealsCount = parseInt(document.getElementById('meals_count').value) || 0;
     const dietEmissions = {'vegan': 1.5, 'vegetarian': 2.5, 'pescatarian': 3.0, 'meat_based': 5.0};
-    co2 += mealsCount * (dietEmissions[dietType] || 0);
-    const waste = parseFloat(document.getElementById('waste_generated').value) || 0;
-    const recycling = document.getElementById('recycling_done').checked;
-    let wasteEmission = waste * 0.5;
-    if (recycling) wasteEmission *= 0.5;
-    co2 += wasteEmission;
-    const water = parseFloat(document.getElementById('water_usage').value) || 0;
-    co2 += water * 0.001;
+    co2 += mealsCount * (dietEmissions[mealsType] || 0);
+    const wasteKg = parseFloat(document.getElementById('waste_kg').value) || 0;
+    const recycledKg = parseFloat(document.getElementById('recycled_kg').value) || 0;
+    let wasteEmission = wasteKg * 0.5;
+    wasteEmission -= recycledKg * 0.25;
+    co2 += Math.max(0, wasteEmission);
+    const waterLiters = parseFloat(document.getElementById('water_liters').value) || 0;
+    co2 += waterLiters * 0.001;
     document.getElementById('carbonPreview').textContent = co2.toFixed(2) + ' kg CO₂';
 });
 </script>

@@ -3,7 +3,7 @@
         <div class="leaderboard-list">
             @foreach($leaderboard as $index => $entry)
                 @php
-                    $actualRank = $entry->current_rank; // Use the actual rank from database
+                    $actualRank = $entry->rank; // Use the actual rank from database
                     $isTopThree = $actualRank <= 3;
                     $isCurrentUser = $entry->user_id == auth()->id();
                 @endphp
@@ -61,19 +61,14 @@
                             </div>
                             <div class="user-meta">
                                 <span class="meta-item">
-                                    <i class="bi bi-calendar-check"></i>
-                                    {{ $entry->user->days_tracked ?? 0 }} days tracked
-                                </span>
-                                <span class="meta-divider">•</span>
-                                <span class="meta-item">
                                     <i class="bi bi-fire"></i>
-                                    {{ $entry->user->current_streak ?? 0 }} day streak
+                                    {{ $entry->streak_days ?? 0 }} day streak
                                 </span>
-                                @if(($entry->user->achievements_count ?? 0) > 0)
+                                @if(($entry->achievements_count ?? 0) > 0)
                                     <span class="meta-divider">•</span>
                                     <span class="meta-item">
                                         <i class="bi bi-award"></i>
-                                        {{ $entry->user->achievements_count }} badges
+                                        {{ $entry->achievements_count }} badges
                                     </span>
                                 @endif
                             </div>
@@ -83,57 +78,31 @@
                     <!-- Stats Grid -->
                     <div class="entry-stats-grid">
                         <div class="stat-item">
-                            <span class="stat-label">Score</span>
-                            <span class="stat-value primary">{{ number_format($entry->{$period.'_score'}, 1) }}</span>
-                            <span class="stat-unit">kg CO₂</span>
+                            <span class="stat-label">Total Points</span>
+                            <span class="stat-value primary">{{ number_format($entry->total_points) }}</span>
+                            <span class="stat-unit">points</span>
                         </div>
-                        
+
+                        <div class="stat-item">
+                            <span class="stat-label">CO₂ Saved</span>
+                            <span class="stat-value success">{{ number_format($entry->total_co2_saved, 1) }}</span>
+                            <span class="stat-unit">kg</span>
+                        </div>
+
                         <div class="stat-item">
                             <span class="stat-label">Trees Saved</span>
-                            <span class="stat-value success">{{ number_format(($entry->{$period.'_score'} / 21), 1) }}</span>
+                            <span class="stat-value info">{{ number_format($entry->total_co2_saved / 21, 1) }}</span>
                             <span class="stat-unit">trees</span>
                         </div>
-                        
-                        @if($period != 'daily')
-                            <div class="stat-item">
-                                <span class="stat-label">Avg/Day</span>
-                                <span class="stat-value info">
-                                    @if($period == 'weekly')
-                                        {{ number_format($entry->weekly_score / 7, 1) }}
-                                    @elseif($period == 'monthly')
-                                        {{ number_format($entry->monthly_score / 30, 1) }}
-                                    @else
-                                        {{ number_format($entry->all_time_score / max($entry->user->days_tracked ?? 1, 1), 1) }}
-                                    @endif
-                                </span>
-                                <span class="stat-unit">kg</span>
-                            </div>
-                        @endif
                     </div>
                     
-                    <!-- Trend & Actions -->
+                    <!-- Actions -->
                     <div class="entry-actions">
-                        <div class="trend-indicator">
-                            @if($entry->current_rank < $entry->previous_rank)
-                                <div class="trend-change up">
-                                    <i class="bi bi-arrow-up-circle-fill"></i>
-                                    <span class="trend-value">+{{ $entry->previous_rank - $entry->current_rank }}</span>
-                                </div>
-                                <span class="trend-label improving">Improving!</span>
-                            @elseif($entry->current_rank > $entry->previous_rank)
-                                <div class="trend-change down">
-                                    <i class="bi bi-arrow-down-circle-fill"></i>
-                                    <span class="trend-value">-{{ $entry->current_rank - $entry->previous_rank }}</span>
-                                </div>
-                                <span class="trend-label declining">Keep going</span>
-                            @else
-                                <div class="trend-change stable">
-                                    <i class="bi bi-dash-circle-fill"></i>
-                                </div>
-                                <span class="trend-label">Stable</span>
-                            @endif
+                        <div class="rank-display">
+                            <span class="rank-label-small">Rank</span>
+                            <span class="rank-value-large">#{{ $actualRank }}</span>
                         </div>
-                        
+
                         @if(!$isCurrentUser)
                             <button class="btn-compare" onclick="alert('Compare feature coming soon!')">
                                 <i class="bi bi-arrow-left-right"></i>
@@ -157,22 +126,22 @@
             <div class="footer-stat">
                 <i class="bi bi-graph-down-arrow"></i>
                 <div>
-                    <span class="footer-stat-value">{{ number_format($leaderboard->sum($period.'_score'), 0) }}</span>
-                    <span class="footer-stat-label">Total CO₂ (kg)</span>
+                    <span class="footer-stat-value">{{ number_format($leaderboard->sum('total_co2_saved'), 0) }}</span>
+                    <span class="footer-stat-label">Total CO₂ Saved (kg)</span>
                 </div>
             </div>
             <div class="footer-stat">
                 <i class="bi bi-tree-fill"></i>
                 <div>
-                    <span class="footer-stat-value">{{ number_format($leaderboard->sum($period.'_score') / 21, 0) }}</span>
+                    <span class="footer-stat-value">{{ number_format($leaderboard->sum('total_co2_saved') / 21, 0) }}</span>
                     <span class="footer-stat-label">Trees Saved</span>
                 </div>
             </div>
             <div class="footer-stat">
                 <i class="bi bi-trophy-fill"></i>
                 <div>
-                    <span class="footer-stat-value">{{ number_format($leaderboard->first()->{$period.'_score'}, 1) }}</span>
-                    <span class="footer-stat-label">Best Score</span>
+                    <span class="footer-stat-value">{{ number_format($leaderboard->first()->total_points ?? 0, 0) }}</span>
+                    <span class="footer-stat-label">Top Score (Points)</span>
                 </div>
             </div>
         </div>

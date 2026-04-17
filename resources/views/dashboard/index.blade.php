@@ -51,27 +51,27 @@
                 <i class="bi bi-cloud-check"></i>
             </div>
             <div class="stat-content-premium">
-                <span class="stat-label-premium">CO₂ SAVED</span>
-                <h2 class="stat-number">{{ number_format($userStats->total_co2_saved ?? 0, 1) }}<span class="unit">kg</span></h2>
+                <span class="stat-label-premium">TOTAL FOOTPRINT</span>
+                <h2 class="stat-number">{{ number_format($userStats->total_footprint ?? 0, 1) }}<span class="unit">kg</span></h2>
                 <div class="stat-badge info-badge">
                     <i class="bi bi-graph-up"></i>
-                    <span>Amazing!</span>
+                    <span>Total CO₂</span>
                 </div>
             </div>
         </div>
 
-        <!-- Trees Card -->
+        <!-- Days Tracked Card -->
         <div class="stat-card-premium card-trees">
             <div class="card-glow"></div>
             <div class="stat-icon-premium">
-                <i class="bi bi-tree"></i>
+                <i class="bi bi-calendar-check"></i>
             </div>
             <div class="stat-content-premium">
-                <span class="stat-label-premium">TREES SAVED</span>
-                <h2 class="stat-number">{{ number_format($userStats->trees_equivalent ?? 0, 1) }}</h2>
+                <span class="stat-label-premium">DAYS TRACKED</span>
+                <h2 class="stat-number">{{ number_format($userStats->days_tracked ?? 0) }}</h2>
                 <div class="stat-badge eco-badge">
                     <i class="bi bi-check-circle"></i>
-                    <span>Equivalent</span>
+                    <span>Total Days</span>
                 </div>
             </div>
         </div>
@@ -161,21 +161,21 @@
                 <div class="activities-list-premium">
                     @forelse($todayActivities as $activity)
                         <div class="activity-item-premium">
-                            <div class="activity-icon-premium {{ $activity->travel_mode }}">
-                                @if($activity->travel_mode == 'bike' || $activity->travel_mode == 'walk')
+                            <div class="activity-icon-premium {{ $activity->transport_mode }}">
+                                @if($activity->transport_mode == 'bike' || $activity->transport_mode == 'walk')
                                     <i class="bi bi-bicycle"></i>
-                                @elseif($activity->travel_mode == 'car')
+                                @elseif($activity->transport_mode == 'car')
                                     <i class="bi bi-car-front-fill"></i>
                                 @else
                                     <i class="bi bi-bus-front-fill"></i>
                                 @endif
                             </div>
                             <div class="activity-info-premium">
-                                <span class="activity-name-premium">{{ ucfirst(str_replace('_', ' ', $activity->travel_mode)) }}</span>
+                                <span class="activity-name-premium">{{ ucfirst(str_replace('_', ' ', $activity->transport_mode)) }}</span>
                                 <span class="activity-time-premium">{{ $activity->created_at->format('h:i A') }}</span>
                             </div>
                             <div class="activity-value-premium">
-                                {{ number_format($activity->carbon_footprint, 2) }}
+                                {{ number_format($activity->total_co2, 2) }}
                                 <span class="activity-unit">kg</span>
                             </div>
                         </div>
@@ -228,8 +228,8 @@
                                 {{ $achievement->badge_icon }}
                             </div>
                             <div class="achievement-details-premium">
-                                <span class="achievement-name-premium">{{ $achievement->badge_name }}</span>
-                                <span class="achievement-time-premium">{{ $achievement->earned_at->diffForHumans() }}</span>
+                                <span class="achievement-name-premium">{{ $achievement->name }}</span>
+                                <span class="achievement-time-premium">{{ $achievement->pivot->earned_at ? \Carbon\Carbon::parse($achievement->pivot->earned_at)->diffForHumans() : 'Recently' }}</span>
                             </div>
                             <div class="achievement-type-badge">
                                 {{ strtoupper(substr($achievement->badge_type, 0, 1)) }}
@@ -258,9 +258,9 @@
                                 {{ strtoupper($suggestion->priority) }}
                             </div>
                             <p class="suggestion-text-premium">{{ $suggestion->suggestion_text }}</p>
-                            <div class="suggestion-impact-premium">
-                                <i class="bi bi-arrow-down-circle-fill"></i>
-                                <span>Save {{ $suggestion->estimated_reduction }} kg CO₂</span>
+                            <div class="suggestion-category-premium">
+                                <i class="bi bi-tag-fill"></i>
+                                <span>{{ ucfirst($suggestion->category ?? 'General') }}</span>
                             </div>
                         </div>
                     @empty
