@@ -8,7 +8,7 @@
 
 In the sample week above, leaving the car at home and eating less meat took the daily total from about 17 kg to under 6 kg.
 
-## <img src=".github/assets/results.svg" width="22" align="top" alt=""> Where the numbers come from
+## <img src=".github/assets/results.svg" width="22" align="center" alt=""> Where the numbers come from
 
 There is no outside service. The factors are plain constants in [`CarbonCalculationService.php`](app/Services/CarbonCalculationService.php), so you can check them or argue with them.
 
@@ -23,19 +23,19 @@ There is no outside service. The factors are plain constants in [`CarbonCalculat
 
 They are averages, good for comparing your Monday with your Friday. They won't match a proper audit of your household.
 
-## <img src=".github/assets/rules.svg" width="22" align="top" alt=""> Points, streaks and badges
+## <img src=".github/assets/rules.svg" width="22" align="center" alt=""> Points, streaks and badges
 
 There are 41 badges, from Common to Legendary. Your score is ten points per badge plus five per day of your current streak. The leaderboard shows the top 50, and ties go to whoever saved more CO2 against a baseline of 50 kg a day.
 
 The suggestions page reads your recent days and picks tips to match. It works from simple rules, not a language model: lots of short car trips will get you a nudge about cycling.
 
-## <img src=".github/assets/look.svg" width="22" align="top" alt=""> A look around
+## <img src=".github/assets/look.svg" width="22" align="center" alt=""> A look around
 
 | Dashboard | Leaderboard |
 |---|---|
 | ![Dashboard](.github/assets/screens/dashboard.png) | ![Leaderboard](.github/assets/screens/leaderboard.png) |
 
-## <img src=".github/assets/start.svg" width="22" align="top" alt=""> Run it locally
+## <img src=".github/assets/start.svg" width="22" align="center" alt=""> Run it locally
 
 You need PHP 8.1 or newer, Composer and MySQL.
 
@@ -56,7 +56,7 @@ php artisan serve               # http://localhost:8000
 
 If something goes wrong, [SETUP_GUIDE.md](SETUP_GUIDE.md) walks through it slowly and [FIX_GUIDE.md](FIX_GUIDE.md) covers the usual errors.
 
-## <img src=".github/assets/map.svg" width="22" align="top" alt=""> Finding your way around
+## <img src=".github/assets/map.svg" width="22" align="center" alt=""> Finding your way around
 
 It is a Laravel 10 app with Blade pages, Bootstrap and Chart.js. Controllers are in `app/Http/Controllers/Web`, and the interesting logic is in three services: carbon maths, achievements and the leaderboard. [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) has the longer tour.
 
