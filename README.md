@@ -2,14 +2,14 @@
 
 A web application to track daily habits (travel, electricity, diet) and calculate environmental impact with gamified leaderboard and AI suggestions.
 
-## 🚀 Tech Stack
+## Tech Stack
 
 - **Frontend:** HTML5, CSS3, JavaScript, Chart.js
 - **Backend:** Laravel 10.x (PHP 8.1+)
 - **Database:** MySQL 8.0+
 - **Authentication:** Laravel Sanctum
 
-## 📋 Prerequisites
+## Prerequisites
 
 Before you begin, ensure you have the following installed:
 
@@ -19,7 +19,7 @@ Before you begin, ensure you have the following installed:
 - Node.js & NPM (for Chart.js)
 - Git
 
-## 🛠️ Installation Steps
+## Installation Steps
 
 ### 1. Install Laravel Dependencies
 
@@ -97,7 +97,7 @@ php artisan serve
 
 Visit: http://localhost:8000
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 eco-footprint-tracker/
@@ -147,7 +147,7 @@ eco-footprint-tracker/
 └── README.md
 ```
 
-## 🗄️ Database Tables
+## Database Tables
 
 The application uses the following tables:
 
@@ -158,20 +158,20 @@ The application uses the following tables:
 5. **achievements** - Badges and rewards
 6. **user_stats** - User statistics and streaks
 
-## 🎯 Features
+## Features
 
 ### Core Features
-- ✅ User Authentication (Register/Login)
-- ✅ Daily Activity Tracking (Travel, Electricity, Diet, Waste)
-- ✅ Carbon Footprint Calculation
-- ✅ Interactive Dashboard with Charts
-- ✅ Gamified Leaderboard (Daily/Weekly/Monthly)
-- ✅ AI-Powered Suggestions
-- ✅ Achievement System with Badges
-- ✅ Streak Tracking
-- ✅ Personal Statistics
+- User Authentication (Register/Login)
+- Daily Activity Tracking (Travel, Electricity, Diet, Waste)
+- Carbon Footprint Calculation
+- Interactive Dashboard with Charts
+- Gamified Leaderboard (Daily/Weekly/Monthly)
+- AI-Powered Suggestions
+- Achievement System with Badges
+- Streak Tracking
+- Personal Statistics
 
-## 🔧 Configuration
+## Configuration
 
 ### Carbon Emission Factors
 
@@ -191,7 +191,7 @@ Edit `config/carbon_factors.php` to customize emission calculations:
 
 Edit `config/achievements.php` to add/modify badges and criteria.
 
-## 🚀 Development
+## Development
 
 ### Run in Development Mode
 
@@ -211,7 +211,7 @@ php artisan cache:clear
 php artisan view:clear
 ```
 
-## 📊 API Endpoints
+## API Endpoints
 
 ### Authentication
 - POST `/api/register` - User registration
@@ -238,7 +238,7 @@ php artisan view:clear
 - GET `/api/achievements` - Get user achievements
 - GET `/api/achievements/available` - Get available badges
 
-## 🧪 Testing
+## Testing
 
 ```bash
 # Run tests
@@ -248,7 +248,7 @@ php artisan test
 php artisan test --filter=ActivityTest
 ```
 
-## 🔐 Security
+## Security
 
 - Passwords hashed with bcrypt
 - CSRF protection enabled
@@ -256,18 +256,18 @@ php artisan test --filter=ActivityTest
 - Input validation on all forms
 - SQL injection protection via Eloquent ORM
 
-## 📝 License
+## License
 
 This project is open-source and available under the MIT License.
 
-## 👥 Contributing
+## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
 
-## 📧 Support
+## Support
 
 For issues and questions, please open an issue on GitHub.
 
 ---
 
-**Made with 💚 for the Planet**
+**Made with for the Planet**
